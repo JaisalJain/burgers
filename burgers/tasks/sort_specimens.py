@@ -204,7 +204,6 @@ class SortExpert:
         self._torque = np.zeros(6)
         self._sq_err = np.zeros(6)
         self._n_err = 0
-        self._bin_count: dict[str, int] = {k: 0 for k in sim.info.bins}
         self._noise_rng = np.random.default_rng(self.p.noise_seed)
 
     # ------------------------------------------------------------------ helpers
@@ -409,8 +408,9 @@ class SortExpert:
             self.log.append((self.sim.t, sid, stage.name))
             label = "PASS" if passed else "FAIL"
             b = info.bins[label]
-            spot = b["drops"][self._bin_count[label] % len(b["drops"])]
-            self._bin_count[label] += 1
+            # the quadrant with the lowest stack (an empty floor spot first): avoids dropping onto
+            # another specimen while free floor is left
+            spot = min(b["drops"], key=lambda sp: self._stack_top(sid, sp, b)[0])
             above = spot + np.array([0, 0, b["height"] + self.p.drop_clear + h / 2])
             # wrist camera (tool +x, 35 mm off-axis) points to the bin centre so it clears the walls
             d = spot[:2] - b["centre"][:2]
@@ -436,7 +436,6 @@ class SortExpert:
         """Sort every specimen in ``setup.order``, return home and score the episode."""
         self._contacts, self._torque = {}, np.zeros(6)
         self._sq_err, self._n_err = np.zeros(6), 0
-        self._bin_count = {k: 0 for k in self.sim.info.bins}
         t0 = self.sim.t
         results = [self.sort_one(sid, setup.placement[sid], setup.labels[sid], index) for sid in setup.order]
         try:
@@ -455,6 +454,20 @@ class SortExpert:
                              self._torque.round(4).tolist(), self.sim.t - t0,
                              np.sqrt(self._sq_err / max(1, self._n_err)).round(4).tolist())
 
+    def _stack_top(self, sid: str, spot: np.ndarray, b: dict) -> tuple[float, bool]:
+        """Highest point of what already lies at a bin drop spot (floor if empty), and whether any."""
+        top, stacked = float(b["floor"]), False
+        for other in self.sim.info.specimens:
+            if other.sid == sid:
+                continue
+            p, _ = self._spec_pose(other.sid)
+            if np.hypot(*(p[:2] - spot[:2])) < 0.025 and p[2] < b["height"] + 0.05:
+                # highest point of a possibly tilted specimen: z + h/2·|cos θ| + w/2·sin θ
+                cz = abs(self.sim.d.body(f"spec_{other.sid}").xmat[8])
+                top = max(top, p[2] + other.height / 2 * cz + other.width / 2 * np.sqrt(max(0.0, 1 - cz * cz)))
+                stacked = True
+        return top, stacked
+
     def _release_height(self, sid: str, spot: np.ndarray, b: dict) -> float:
         """TCP height for a gentle release at a bin drop spot.
 
@@ -463,18 +476,7 @@ class SortExpert:
         and the specimen's bottom ends ``bin_clearance`` above the floor or that stack.
         """
         h = self.sim.info.specimen(sid).height
-        top = float(b["floor"])
-        stacked = False
-        for other in self.sim.info.specimens:
-            if other.sid == sid:
-                continue
-            p, _ = self._spec_pose(other.sid)
-            if np.hypot(*(p[:2] - spot[:2])) < 0.025 and p[2] < b["height"] + 0.05:
-                # highest point of a possibly tilted specimen: z + h/2·|cos θ| + w/2·sin θ
-                cz = abs(self.sim.d.body(f"spec_{other.sid}").xmat[8])
-                hi = p[2] + other.height / 2 * cz + other.width / 2 * np.sqrt(max(0.0, 1 - cz * cz))
-                top = max(top, hi)
-                stacked = True
+        top, stacked = self._stack_top(sid, spot, b)
         finger_gap = self.p.bin_clearance + (0.002 if stacked else 0.0)
         return max(b["height"] + 0.006 - 0.025,
                    top + 0.0209 + finger_gap,

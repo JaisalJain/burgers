@@ -231,3 +231,20 @@ An in-hand offset compensation at PLACE was tried and reverted: it moved the fin
   - hardware identification of servo kp, armature and friction
   - camera calibration
   - LeRobot conversion
+
+---
+
+## Post-Phase-3: lab world fixes and a runnable README ✅
+- **World.**
+  - Fixed labels: the banner text was clipped, since 1393 px of text didn't fit a 1024 px texture, and the fonts now auto-fit.
+  - The cabinet label box was mis-oriented.
+  - Added a ceiling, a second side wall and a top-camera ceiling mount. Bench reflections are off and the polisher cloth is visible.
+- **Viewer bug.** `visual.map.znear = 0.005` made the interactive viewer show an empty grey scene for in-memory models (`view_scene.py`, `launch_passive`); the override is removed.
+- **New scripts:**
+  - `scripts/demo.py`: live sorting in the viewer
+  - `scripts/move_to.py`: pose or XYZ, in the viewer or `--headless`
+  - `burgers/runtime.py`: rendering backend and ROS warning, plus Ctrl+C handling
+  - `burgers/live.py`: real-time viewer pacing
+- **README** rewritten around running the robot. The Python snippet is tested (`tests/test_readme_snippet.py`), and `scripts/check_readme.sh` passes from a fresh clone in a clean `env -i` shell and in a ROS-sourced shell.
+- **Failure log:** `docs/readme_check.md`.
+- **tests:** 30 passed.

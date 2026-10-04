@@ -177,7 +177,7 @@ class BurgersSim:
         """Hold the current commands for ``duration`` seconds."""
         for _ in range(int(round(duration / self.m.opt.timestep))):
             self.step()
-            if on_step:
+            if on_step is not None:
                 on_step(self)
 
     # ------------------------------------------------------------------ contacts
@@ -246,7 +246,7 @@ class BurgersSim:
             q, qd, qdd = traj.sample(k * dt)
             self.set_q_target(q, qd, qdd)
             self.step()
-            if on_step:
+            if on_step is not None:
                 on_step(self)
             q_ref, _, _ = traj.sample(self.t - t0)
             err[k] = self.q - q_ref
@@ -261,7 +261,7 @@ class BurgersSim:
             self.set_q_target(traj.q[-1])
             for _ in range(int(round(settle / dt))):
                 self.step()
-                if on_step:
+                if on_step is not None:
                     on_step(self)
                 tq = np.maximum(tq, np.abs(self.torques) / self.stall)
                 if self.d.ncon:
@@ -279,7 +279,9 @@ class BurgersSim:
 
         Returns the unexpected robot contacts (empty list = path is clear). ``attached`` names a
         held specimen body that moves rigidly with the TCP; its contacts with the scene are
-        reported unless allowed.
+        reported unless allowed. ``grip_width`` None keeps the current finger opening. Contact
+        pairs already present at the first sample (e.g. a grasped specimen still on its seat) are
+        tolerated until they first separate.
         """
         allowed = allowed or set()
         m, s = self.m, self._scratch
@@ -298,6 +300,7 @@ class BurgersSim:
         step = max(1, int(round(1.0 / (rate * m.opt.timestep))))
         idx = list(range(0, len(traj.t), step)) + [len(traj.t) - 1]
         bad: dict[tuple[str, str], Contact] = {}
+        initial: set[tuple[str, str]] | None = None
         for i in idx:
             s.qpos[self.qadr] = traj.q[i]
             mujoco.mj_kinematics(m, s)
@@ -311,10 +314,16 @@ class BurgersSim:
                 s.qpos[jadr + 3:jadr + 7] = qt
             mujoco.mj_forward(m, s)
             cs = self.contacts(s)
-            for c in self.unexpected(cs, allowed):
-                bad.setdefault(c.pair, c)
+            hits = self.unexpected(cs, allowed)
             if attached is not None:
-                for c in cs:
-                    if attached in (c.body1, c.body2) and c.kind == "specimen-scene" and c.pair not in allowed:
-                        bad.setdefault(c.pair, c)
+                hits += [c for c in cs if attached in (c.body1, c.body2) and c.kind == "specimen-scene"
+                         and c.pair not in allowed]
+            pairs = {c.pair for c in hits}
+            if initial is None:
+                initial = pairs
+            else:
+                initial &= pairs                   # an initial pair stops being tolerated once it separates
+            for c in hits:
+                if c.pair not in initial:
+                    bad.setdefault(c.pair, c)
         return list(bad.values())

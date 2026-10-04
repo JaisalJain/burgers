@@ -70,7 +70,7 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
     - 4 mount pockets at y = +55 and 4 coupon pockets at y = −55, in rows at x 125/175/225/275 mm
     - the column pitch of 110 mm along the grasp axis clears the 100 mm gripper body
   - **Fixture:** universal inspection stage at (0, 190) mm, seat z 58 mm, with an INSPECT label.
-  - **Bins:** PASS (green rim and floor label) and FAIL (red), 76 mm inner, 45 mm tall, at (±45, −205) mm.
+  - **Bins:** PASS (green rim and floor label) and FAIL (red), 90 mm inner, 50 mm tall, at (±52, −205) mm. They have 4 quadrant drop spots and a floor collision box extended 20 mm into the bench, which stops coupon tunnelling (both changed in M3).
   - **Specimens:**
     - 4 phenolic mounts (Ø30 × 20 mm, 25 g; black/red/green/blue), each with a polished face and an ID dot
     - 4 steel coupons (20 × 20 × 5 mm, 16 g)
@@ -103,7 +103,7 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
 | arm vs bench/tray at home | no robot–scene contacts over 2 s |
 | `make_sim_model.py` idempotent | byte-identical regeneration (test) |
 | Servo step test (with the 60 g allowance) | overshoot ≤ 0.05 %; peak speeds J2 3.67 / 3.94, J3 6.25 / 7.87, J5 4.52 / 4.72, J1 4.47 / 4.72 rad/s |
-| Top-down reachability | 296 targets: tray pockets × jitter/yaw corners, fixture, bins. All solve; radius 130–286 mm; min joint-limit margin 5.1° |
+| Top-down reachability | 308 targets: tray pockets × jitter/yaw corners, fixture, bin quadrant drop spots. All solve; radius 130–286 mm; min joint-limit margin 5.1° |
 | Scene loads in the viewer; 3 camera stills | `sim/lab.xml` loads standalone. Front/top/wrist stills rendered. |
 | tests | 15 passed |
 
@@ -150,7 +150,7 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
 | Torque on that path | max \|τ\|/stall J1 0.48, J2 0.57, J3 0.38, J4 0.75, J5 0.64, J6 0.72 (gate ≤ 0.90) |
 | Cartesian line | ≤ 0.5 mm deviation from straight; within the vmax/amax limits |
 | Path check | rejects robot–robot (CAD-colliding pose) and robot–tray paths |
-| tests | 26 passed in total |
+| tests | 24 passed in total at the end of M2 |
 
 **Decisions:**
 - **Velocity/inertia feedforward in `execute()`:** `ctrl = q_ref + ((damping + kv)·qd_ref + (M·qdd_ref)_i + friction)/kp`.
@@ -159,3 +159,63 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
   - Hardware check: the STS servos have no velocity-feedforward input, so on the real arm the trajectory streamer must send lead-compensated targets the same way, or tolerate the lag.
 - **Trapezoid rather than quintic profiles:** time-optimal under the vmax/amax limits. The acceleration steps are absorbed by the servo damping, as tracking ≤ 0.05° shows.
 
+
+---
+
+## M3: scripted pick-and-place, metrics, recorder ✅
+**Built:**
+- **`burgers/tasks/sort_specimens.py`**
+  - `randomize_episode`, seeded, randomises:
+    - which pockets are filled: 3–4 mounts and 3–4 coupons, at least 6 specimens
+    - the order and the pass/fail labels
+    - mounts ±5 mm, yaw ±30°; coupons ±2.5 mm, yaw ±30° (see M1)
+    - unused specimens go to the staging plate
+  - **`SortExpert` state machine** (`Stage` enum):
+    - pick: PREGRASP 80 mm → DESCEND line → CLOSE (20 N force limit) → VERIFY_GRASP (gap within width −4/+2 mm, both fingers touching) → LIFT → VERIFY_LIFT (object within 5 mm of the TCP)
+    - fixture: TO_FIXTURE → PLACE → RELEASE → RETREAT → INSPECT (wrist camera centred over the specimen, PNG in `outputs/inspect/`)
+    - sort: REGRASP (same pick sub-machine) → TO_BIN (PASS/FAIL by label, 4 quadrant drop spots) → DROP → NEXT
+  - **Recovery:** a failed verification, or a descent rejected by the collision sweep, re-opens, re-observes and retries once; then the specimen is skipped and the stage logged.
+  - **Safety:** every segment runs through `check_path` first. During execution, robot contacts outside the allowed finger↔target pairs are logged as unintended collisions.
+  - **Grasp yaw:** mounts use the slot axis; coupons use their own yaw + k·90°, nearest the slot axis.
+  - **`obs_noise`:** optional perception-noise mode for robustness studies.
+- **`burgers/recorder.py` `EpisodeRecorder`**
+  - samples at 30 Hz: state (q + width), action (q_cmd + grip_cmd), front/wrist images at 320×240 (configurable), nominal timestamps plus `sim_time`, task, success
+  - saved as `outputs/demos/episode_XXXX.npz`; schema in `docs/dataset_schema.md`
+- **`scripts/run_sort.py`:**
+  - flags: `--episodes --seed --workers --video --video-episodes --record --img --obs-noise-mm`
+  - writes `outputs/sort_summary.json`, mp4s (front | wrist) and demos
+
+**Fixes found while building M3** (both in `make_sim_model.py` or the scene, not the export):
+- **Finger coupling.** The export's `finger_r = finger_l` equality was soft (solref 0.02), and the fingers had damping 2 with the 20 N actuator on finger_l only.
+  - Effect: finger_l slammed shut in about 35 ms while finger_r lagged, shoving the specimen about 9 mm sideways and holding it off-centre.
+  - Fix: stiff equality (solref 0.004, solimp 0.99/0.999) plus finger damping 200 N·s/m. The free closing speed is now about 45 mm/s, matching the STS3215's no-load rack speed of about 47 mm/s; the full 20 N acts at stall. The specimen now stays centred to 0.1 mm.
+- **Bins.**
+  - The 3 mm bin floor let dropped 5 mm coupons tunnel through, so the floor collision box now extends 20 mm into the bench.
+  - Repeated drops stacked on one spot, ending above the rim. Bins are now 90 mm inner and 50 mm tall, with four quadrant drop spots.
+- **Recorder hook.** `EpisodeRecorder` defines `__len__`, so an empty recorder is falsy. The `if on_step:` checks were changed to `is not None`.
+
+**Gate** (`run_sort.py --episodes 50 --seed 0 --workers 10`, ground-truth poses, 160 s wall):
+
+| Check | Result |
+|---|---|
+| Specimens sorted correctly | **358 / 358 = 100 %** (gate ≥ 90 %): mounts 181/181, coupons 177/177. All 50 episodes fully successful. |
+| Per-stage failure breakdown | none (0 retries) |
+| Unintended collisions | **0** |
+| Torque saturation | none. Max \|τ\|/stall: J1 0.56, J2 0.67, J3 0.46, J4 0.04, J5 0.74, J6 0.72 (limit 0.90) |
+| Mean cycle time per specimen | **13.15 s** (12.2–14.4); an episode with 7–8 specimens takes about 96 s of sim time |
+| Mean RMS tracking | 0.005–0.025° per joint |
+| Demo video | `docs/media/sort_demo.gif` (3.6 MB, front \| wrist, first specimen at 2.2× speed); full mp4s in `outputs/demo_run/` |
+| State-machine tests | fixed seed (3 specimens, both kinds and both bins) sorts all of them, with the full stage sequence checked; injected grasp failure → 1 retry → skip, and the next specimen is unaffected; recorder schema |
+| tests | 28 passed |
+
+**Robustness study** (beyond the gate: Gaussian xy error on the observed specimen positions, 20 episodes / 137 specimens each, seed 1000):
+
+| σ | Sorted correctly | Retries | Failures | Unintended contacts |
+|---|---|---|---|---|
+| 0 (gate) | 100 % | 0 | none | 0 |
+| 2 mm | 99.3 % | 5 | 1 tray grasp | 21: brief finger rubs on the pedestal/rim during LIFT |
+| 3.5 mm | 46.7 % | 51 | grasp 34, place 26, pregrasp 13 | 88 |
+
+The relief and pedestal clearances (1–3.6 mm) are sized for the pose jitter. Open-loop error of ±2–3 mm on the real arm is therefore marginal, so Phase 4 needs a wrist-camera correction (target ≤ 1 mm) before grasping.
+
+An in-hand offset compensation at PLACE was tried and reverted: it moved the fingers sideways into the fixture relief, and σ = 2 mm results fell to 87.6 %.

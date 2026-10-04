@@ -97,10 +97,10 @@ class SceneConfig:
     coupon_col_y: float = -0.055
     fixture_pos: tuple[float, float] = (0.0, 0.190)
     fixture_yaw: float = 0.0                    # finger axis at the fixture (from world +Y)
-    bin_pass_pos: tuple[float, float] = (0.045, -0.205)
-    bin_fail_pos: tuple[float, float] = (-0.045, -0.205)
-    bin_inner: float = 0.076
-    bin_height: float = 0.045
+    bin_pass_pos: tuple[float, float] = (0.052, -0.205)
+    bin_fail_pos: tuple[float, float] = (-0.052, -0.205)
+    bin_inner: float = 0.090
+    bin_height: float = 0.050
     staging_pos: tuple[float, float] = (0.180, 0.520)
     specimens: list[SpecimenSpec] = field(default_factory=default_specimens)
     # look
@@ -175,8 +175,9 @@ class SceneInfo:
             out.append((f"fixture {kind} place", g, self.fixture.slot_yaw))
             out.append((f"fixture {kind} approach", g + np.array([0, 0, approach]), self.fixture.slot_yaw))
             for lbl, b in self.bins.items():
-                d = b["centre"] + np.array([0, 0, b["height"] + drop_clear + h / 2])
-                out.append((f"bin {lbl} drop {kind}", d, 0.0))
+                for k, spot in enumerate(b["drops"]):
+                    d = spot + np.array([0, 0, b["height"] + drop_clear + h / 2])
+                    out.append((f"bin {lbl} drop{k} {kind}", d, 0.0))
         return out
 
 
@@ -363,7 +364,10 @@ def _add_bin(b: _Builder, cfg: SceneConfig, label: str, xy, rim_rgba, body_rgba)
     world = b.spec.worldbody
     body = world.add_body(name=f"bin_{label.lower()}", pos=[xy[0], xy[1], 0.0])
     t, h, w = 3 * MM, cfg.bin_height, cfg.bin_inner / 2
-    b.box(body, (w + t, w + t, t / 2), (0, 0, t / 2), rgba=body_rgba, collide=True, name=f"bin_{label.lower()}_floor")
+    # floor: 3 mm visible, collision box extended 20 mm down into the bench so thin coupons
+    # dropped into the bin cannot tunnel through it
+    b.box(body, (w + t, w + t, (t + 0.020) / 2), (0, 0, (t - 0.020) / 2), rgba=body_rgba, collide=True,
+          name=f"bin_{label.lower()}_floor")
     for sx in (-1, 1):
         b.box(body, (t / 2, w + t, h / 2), (sx * (w + t / 2), 0, h / 2), rgba=body_rgba, collide=True)
         b.box(body, (w + t, t / 2, h / 2), (0, sx * (w + t / 2), h / 2), rgba=body_rgba, collide=True)
@@ -372,7 +376,9 @@ def _add_bin(b: _Builder, cfg: SceneConfig, label: str, xy, rim_rgba, body_rgba)
         b.box(body, (w + t, t / 2 + 0.3 * MM, 1.5 * MM), (0, sx * (w + t / 2), h + 1.5 * MM), rgba=rim_rgba)
     b.box(body, (w * 0.9, w * 0.34, 0.3 * MM), (0, 0, t + 0.3 * MM), material=f"m_lbl_{label.lower()}",
           quat=list(quat_yaw(math.pi / 2)))
-    return dict(centre=np.array([xy[0], xy[1], 0.0]), half=w, height=h, floor=t)
+    q = 0.021      # quadrant drop spots: 2x2 grid fits four Ø30 mounts side by side
+    drops = [np.array([xy[0] + sx * q, xy[1] + sy * q, 0.0]) for sx in (1, -1) for sy in (1, -1)]
+    return dict(centre=np.array([xy[0], xy[1], 0.0]), half=w, height=h, floor=t, drops=drops)
 
 
 def _add_specimens(b: _Builder, cfg: SceneConfig, poses: dict[str, np.ndarray]) -> None:

@@ -432,7 +432,7 @@
                   <camera name="wrist_cam" quat="0 1 0 0" pos="0.035 0 0.042" fovy="53.4"/>
                   <body name="finger_l" pos="0 0 0.06" gravcomp="1">
                     <inertial pos="-0.000593 -3e-06 -0.007216" quat="0.986763 -0.149731 0.0205226 -0.0588106" mass="0.00716352" diaginertia="2.35773e-06 2.18608e-06 5.56251e-07"/>
-                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="2" axis="0 1 0"/>
+                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="200" axis="0 1 0"/>
                     <geom name="finger_l_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_l_shell"/>
                     <geom name="finger_l_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_l_accent"/>
                     <geom name="finger_l_plate" size="0.01 0.0015 0.02445" pos="0 0.0037 -0.00355" type="box" group="3" rgba="0.2 0.4 0.9 0.4"/>
@@ -440,7 +440,7 @@
                   </body>
                   <body name="finger_r" pos="0 0 0.06" gravcomp="1">
                     <inertial pos="0.001134 -0.003218 -0.017647" quat="0.99924 0.0236551 -0.0272707 0.0146805" mass="0.00924222" diaginertia="6.14806e-06 5.48875e-06 1.05616e-06"/>
-                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="2" axis="0 -1 0"/>
+                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="200" axis="0 -1 0"/>
                     <geom name="finger_r_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_r_shell"/>
                     <geom name="finger_r_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_r_accent"/>
                     <geom name="finger_r_plate" size="0.01 0.0015 0.02445" pos="0 -0.0037 -0.00355" type="box" group="3" rgba="0.2 0.4 0.9 0.4"/>
@@ -794,29 +794,29 @@
       <geom size="0.0021213 0.00266219 0.0005" pos="-0.0198022 -0.0166161 0.06315" quat="-0.315985 0.359605 0.130885 0.868163" type="box" rgba="0.929 0.929 0.918 1"/>
       <geom size="0.034 0.01 0.0004" pos="0 -0.034 0.0364" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_inspect"/>
     </body>
-    <body name="bin_pass" pos="0.045 -0.205 0">
-      <geom name="bin_pass_floor" size="0.041 0.041 0.0015" pos="0 0 0.0015" type="box" rgba="0.929 0.929 0.918 1"/>
-      <geom size="0.0015 0.041 0.0225" pos="-0.0395 0 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
-      <geom size="0.041 0.0015 0.0225" pos="0 -0.0395 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
-      <geom size="0.0018 0.041 0.0015" pos="-0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
-      <geom size="0.041 0.0018 0.0015" pos="0 -0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
-      <geom size="0.0015 0.041 0.0225" pos="0.0395 0 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
-      <geom size="0.041 0.0015 0.0225" pos="0 0.0395 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
-      <geom size="0.0018 0.041 0.0015" pos="0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
-      <geom size="0.041 0.0018 0.0015" pos="0 0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
-      <geom size="0.0342 0.01292 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_pass"/>
+    <body name="bin_pass" pos="0.052 -0.205 0">
+      <geom name="bin_pass_floor" size="0.048 0.048 0.0115" pos="0 0 -0.0085" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.048 0.025" pos="-0.0465 0 0.025" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.048 0.0015 0.025" pos="0 -0.0465 0.025" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0018 0.048 0.0015" pos="-0.0465 0 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.048 0.0018 0.0015" pos="0 -0.0465 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.0015 0.048 0.025" pos="0.0465 0 0.025" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.048 0.0015 0.025" pos="0 0.0465 0.025" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0018 0.048 0.0015" pos="0.0465 0 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.048 0.0018 0.0015" pos="0 0.0465 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.0405 0.0153 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_pass"/>
     </body>
-    <body name="bin_fail" pos="-0.045 -0.205 0">
-      <geom name="bin_fail_floor" size="0.041 0.041 0.0015" pos="0 0 0.0015" type="box" rgba="0.18 0.192 0.208 1"/>
-      <geom size="0.0015 0.041 0.0225" pos="-0.0395 0 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
-      <geom size="0.041 0.0015 0.0225" pos="0 -0.0395 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
-      <geom size="0.0018 0.041 0.0015" pos="-0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
-      <geom size="0.041 0.0018 0.0015" pos="0 -0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
-      <geom size="0.0015 0.041 0.0225" pos="0.0395 0 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
-      <geom size="0.041 0.0015 0.0225" pos="0 0.0395 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
-      <geom size="0.0018 0.041 0.0015" pos="0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
-      <geom size="0.041 0.0018 0.0015" pos="0 0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
-      <geom size="0.0342 0.01292 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_fail"/>
+    <body name="bin_fail" pos="-0.052 -0.205 0">
+      <geom name="bin_fail_floor" size="0.048 0.048 0.0115" pos="0 0 -0.0085" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0015 0.048 0.025" pos="-0.0465 0 0.025" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.048 0.0015 0.025" pos="0 -0.0465 0.025" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0018 0.048 0.0015" pos="-0.0465 0 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.048 0.0018 0.0015" pos="0 -0.0465 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.0015 0.048 0.025" pos="0.0465 0 0.025" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.048 0.0015 0.025" pos="0 0.0465 0.025" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0018 0.048 0.0015" pos="0.0465 0 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.048 0.0018 0.0015" pos="0 0.0465 0.0515" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.0405 0.0153 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_fail"/>
     </body>
     <body name="staging" pos="0.18 0.52 0">
       <geom name="staging_plate" size="0.05 0.085 0.002" pos="0 0 0.002" type="box" rgba="0.929 0.929 0.918 1"/>
@@ -873,7 +873,7 @@
   </contact>
 
   <equality>
-    <joint joint1="finger_r" joint2="finger_l"/>
+    <joint joint1="finger_r" joint2="finger_l" solref="0.004" solimp="0.99 0.999 0.0005"/>
   </equality>
 
   <actuator>

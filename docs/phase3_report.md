@@ -25,6 +25,13 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
 
 ![lab bench: front, top, wrist and overview](media/cameras_grid.png)
 
+## Sim model highlights
+- **Servo model.** kp reaches stall torque at 5° of error. Joint damping is the motor's back-EMF torque-speed line (stall / no-load speed), kv is set for ζ 0.9 at worst-case inertia, and gravity compensation is routed through the actuators so it counts against the torque limit. Step response: no overshoot, and peak speeds stay under the no-load speed.
+- **Collision model.** Up to 16 CoACD hulls per link, validated against the Fusion B-rep self-collision map: recall 100 %, false positives 0.25 %. The fingers use plate and TPU-pad boxes (μ 1.0, condim 4).
+- **Gripper.** Force-limited to 20 N. The fingers are rigidly coupled like the real rack and close at about 45 mm/s, matching the STS3215's no-load speed.
+- **Mass allowance.** 60 g for screws, inserts and cables, spread over the moving links.
+- **Motion.** Closed-form IK (all branches) with a DLS fallback, synchronised trapezoid profiles at vmax/amax, and Cartesian straight lines. Servo feedforward gives ≤ 0.05° RMS tracking at the full trajectory limits.
+
 ## Gate results
 ### M0: repo and tooling
 | Check | Result |
@@ -118,7 +125,7 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
 
 ## How to reproduce
 ```bash
-source .venv/bin/activate && export MUJOCO_GL=egl
+source .venv/bin/activate
 python -m pytest                                              # all gates (28 tests)
 python scripts/validate_collision.py                          # confusion matrix
 python scripts/run_sort.py --episodes 50 --seed 0 --workers 10   # M3 gate -> outputs/sort_summary.json

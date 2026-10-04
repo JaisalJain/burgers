@@ -19,17 +19,20 @@
 ## Setup / run / test
 ```bash
 source .venv/bin/activate          # use pip only inside the venv; ask before sudo or apt
-pip install -e .[dev]
-export MUJOCO_GL=egl               # offscreen rendering (RTX 5060)
-python tools/make_sim_model.py     # regenerate sim/burgers.xml (idempotent; hulls cached)
-python scripts/build_scene.py      # regenerate sim/lab.xml
-python scripts/view_scene.py       # viewer on the lab scene
-python scripts/run_sort.py --episodes 50 --workers 10      # M3 gate metrics -> outputs/sort_summary.json
-python scripts/run_sort.py --episodes 3 --video --record   # mp4s + LeRobot-style demos (~220 MB/episode)
-python scripts/validate_collision.py                       # self-collision confusion matrix
-python -m pytest                   # all gates (28 tests, ~30 s)
+pip install -e ".[dev]"
+python scripts/demo.py             # live viewer: the expert sorts specimens
+python scripts/move_to.py --pose home   # or --xyz 0.2 0.1 0.12 [--headless]
+python scripts/view_scene.py       # viewer, jog joints with the Control sliders
+python scripts/run_sort.py --episodes 50 --workers 8   # headless evaluation -> outputs/sort_summary.json
+python scripts/run_sort.py --episodes 3 --video --record   # mp4s + demos (~220 MB/episode)
+python tools/make_sim_model.py && python scripts/build_scene.py   # after a CAD re-export
+python -m pytest -q                # all gates (30 tests, ~20 s)
+scripts/check_readme.sh            # fresh clone + fresh venv, every README command
 ```
-ROS Jazzy is on `PYTHONPATH` through the shell profile. Its pytest plugins are disabled in `pyproject.toml`.
+- **Rendering backend.** Do not export `MUJOCO_GL` globally. Every script calls `burgers.runtime` before importing mujoco: headless scripts default to EGL, and viewer scripts drop any offscreen backend and use GLFW. `tests/conftest.py` sets EGL.
+- **ROS.** ROS Jazzy may be on `PYTHONPATH`. Its pytest plugins are disabled in `pyproject.toml`, and scripts print a one-line warning.
+- **Viewer gotcha.** Don't set `visual.map.znear` below the default in the scene: with `znear = 0.005`, the interactive viewer showed an empty grey view when the model was passed in memory (`launch(m, d)` / `launch_passive`).
+- **Any README change must pass `scripts/check_readme.sh`**, from a clean `env -i` shell and from a ROS-sourced shell.
 
 ## Model pipeline (rule)
 The pipeline is CAD → Fusion export `arm6/description/urdf/arm6_mujoco.xml` → `tools/make_sim_model.py` → `sim/burgers.xml` → scene builder `burgers/scene.py` → `sim/lab.xml`.

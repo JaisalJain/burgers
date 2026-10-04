@@ -15,6 +15,7 @@ dependencies = [
     "pyyaml",
     "coacd",
     "trimesh",
+    "scipy",
 ]
 
 [project.optional-dependencies]

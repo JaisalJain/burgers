@@ -35,9 +35,19 @@ def _save(img: Image.Image, name: str) -> Path:
 
 
 def _centered_text(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], text: str,
-                   fill: tuple[int, int, int], size: int) -> None:
-    f = _font(size)
+                   fill: tuple[int, int, int], size: int, fill_frac: float = 0.9) -> None:
+    """Draw centred (multi-line) text, shrinking the font until every line fits the box."""
     lines = text.split("\n")
+    width = (box[2] - box[0]) * fill_frac
+    height = (box[3] - box[1]) * fill_frac
+    while True:
+        f = _font(size)
+        boxes = [draw.textbbox((0, 0), ln, font=f) for ln in lines]
+        too_wide = max(b[2] - b[0] for b in boxes) > width
+        too_tall = sum(b[3] for b in boxes) + 6 * (len(lines) - 1) > height
+        if size <= 8 or not (too_wide or too_tall):
+            break
+        size -= 2
     heights = [draw.textbbox((0, 0), ln, font=f)[3] for ln in lines]
     y = box[1] + (box[3] - box[1] - sum(heights) - 6 * (len(lines) - 1)) // 2
     for ln, h in zip(lines, heights):

@@ -50,6 +50,7 @@ POCKET = {
     "fixture": dict(seat=22.0, ped_r=7.0, rim_r=24.0, rim_h=7.0, rim_half=45.0),
 }
 TRAY_FLOOR = 4.0      # mm, base plate thickness
+CEILING_Z = 1.60      # m, room ceiling (light panels, top-camera mount)
 CHAMFER = 3.0         # mm, lead-in
 
 
@@ -418,11 +419,13 @@ def _add_room(b: _Builder, cfg: SceneConfig) -> None:
     # floor and wall
     b.geom(world, G.mjGEOM_PLANE, (3, 3, 0.05), (0, 0, -0.9), material="m_floor", name="floor")
     b.box(world, (0.01, 2.0, 1.25), (-0.56, 0.0, 0.35), rgba=cfg.wall_rgba, name="wall")
-    b.box(world, (1.5, 0.01, 1.25), (0.9, -1.4, 0.35), rgba=cfg.wall_rgba)
+    for side in (-1, 1):                                                   # side walls
+        b.box(world, (1.5, 0.01, 1.25), (0.9, side * 1.4, 0.35), rgba=cfg.wall_rgba)
+    b.box(world, (1.5, 1.41, 0.01), (0.9, 0.0, CEILING_Z + 0.01), rgba=(0.95, 0.95, 0.93, 1))   # ceiling
     b.box(world, (0.004, 1.0, 0.05), (-0.548, 0.0, 0.05), rgba=(0.80, 0.81, 0.79, 1))   # backsplash
     # ceiling light panels (emissive)
     for y in (-0.45, 0.45):
-        b.box(world, (0.30, 0.08, 0.008), (0.05, y, 1.55), material="m_lightpanel")
+        b.box(world, (0.30, 0.08, 0.008), (0.05, y, CEILING_Z - 0.008), material="m_lightpanel")
     lights = [((0.35, 0.45, 1.5), (-0.25, -0.45, -1.5), True, cfg.light_diffuse),
               ((0.35, -0.45, 1.5), (-0.25, 0.45, -1.5), False, 0.6 * cfg.light_diffuse),
               ((-0.3, 0.0, 1.4), (0.4, 0.0, -1.4), False, 0.35 * cfg.light_diffuse)]
@@ -474,7 +477,7 @@ def _add_decor(b: _Builder, cfg: SceneConfig) -> None:
     b.box(w, (0.17, 0.16, 0.07), (px, py, 0.07), rgba=GRAPHITE)
     b.cyl(w, 0.125, 0.025, (px, py, 0.165), rgba=(0.45, 0.47, 0.49, 1))                    # splash bowl
     b.cyl(w, 0.112, 0.026, (px, py, 0.168), rgba=(0.22, 0.24, 0.26, 1))
-    b.cyl(w, 0.100, 0.004, (px, py, 0.18), rgba=(0.20, 0.32, 0.62, 1))                      # polishing cloth
+    b.cyl(w, 0.100, 0.003, (px, py, 0.197), rgba=(0.20, 0.32, 0.62, 1))                     # polishing cloth
     b.capsule_fromto(w, (px - 0.14, py + 0.08, 0.14), (px - 0.14, py + 0.08, 0.26), 0.008, rgba=(0.75, 0.76, 0.78, 1))
     b.capsule_fromto(w, (px - 0.14, py + 0.08, 0.26), (px - 0.03, py + 0.03, 0.24), 0.006, rgba=(0.75, 0.76, 0.78, 1))
     b.box(w, (0.03, 0.10, 0.03), (px + 0.17, py, 0.06), rgba=OFF_WHITE,
@@ -491,7 +494,7 @@ def _add_decor(b: _Builder, cfg: SceneConfig) -> None:
             b.box(w, (0.003, 0.068, 0.033), (cx + 0.111, y, z), rgba=OFF_WHITE)
             b.box(w, (0.004, 0.025, 0.004), (cx + 0.116, y, z + 0.012), rgba=ACCENT)
             b.box(w, (0.002, 0.03, 0.008), (cx + 0.114, y, z - 0.014), rgba=(0.98, 0.98, 0.95, 1))
-    b.box(w, (0.002, 0.10, 0.025), (cx + 0.112, cy, 0.265),
+    b.box(w, (0.09, 0.022, 0.001), (cx + 0.1115, cy, 0.265),
           quat=list(panel_quat((0, 1, 0), (0, 0, 1))), material="m_cabinet_lbl")
     b.box(w, (0.11, 0.15, 0.025), (cx, cy, 0.265), rgba=GRAPHITE)
     # --- label printer at (0.27, 0.62)
@@ -532,8 +535,10 @@ def _add_cameras(b: _Builder, cfg: SceneConfig) -> None:
             b.capsule_fromto(w, tuple(head), tuple(foot), 0.009, rgba=(0.25, 0.26, 0.28, 1))
     if cfg.decor and "top_cam" in cfg.cameras:
         pos, _, _ = cfg.cameras["top_cam"]
-        b.capsule_fromto(w, (pos[0], pos[1], pos[2] + 0.03), (-0.55, pos[1], pos[2] + 0.03), 0.01, rgba=GRAPHITE)
+        # camera body hanging from the ceiling on a drop pole with a mounting plate
         b.box(w, (0.025, 0.025, 0.02), (pos[0], pos[1], pos[2] + 0.02), rgba=GRAPHITE)
+        b.capsule_fromto(w, (pos[0], pos[1], pos[2] + 0.04), (pos[0], pos[1], CEILING_Z), 0.008, rgba=GRAPHITE)
+        b.box(w, (0.05, 0.05, 0.004), (pos[0], pos[1], CEILING_Z - 0.004), rgba=GRAPHITE)
 
 
 def _materials(b: _Builder, cfg: SceneConfig) -> None:
@@ -545,7 +550,7 @@ def _materials(b: _Builder, cfg: SceneConfig) -> None:
                             width=512, height=512)
     ft.rgb1, ft.rgb2 = list(cfg.floor_rgb[0]), list(cfg.floor_rgb[1])
     b.material("m_floor", texture="t_floor", texrepeat=[8, 8], texuniform=True, reflectance=0.05)
-    b.material("m_bench", rgba=cfg.bench_rgba, reflectance=0.08, specular=0.3, shininess=0.4)
+    b.material("m_bench", rgba=cfg.bench_rgba, reflectance=0.0, specular=0.25, shininess=0.3)
     b.material("m_lightpanel", rgba=(1, 1, 0.97, 1), emission=1.0)
     b.material("m_polished", rgba=(0.82, 0.84, 0.87, 1), reflectance=0.3, specular=0.9, shininess=0.9)
     b.material("m_steel", rgba=(0.62, 0.63, 0.65, 1), reflectance=0.15, specular=0.7, shininess=0.7)
@@ -574,7 +579,7 @@ def build_spec(cfg: SceneConfig | None = None, robot_xml: Path = ROBOT_XML) -> t
     vis.headlight.diffuse = [0.18] * 3
     vis.headlight.specular = [0.05] * 3
     vis.global_.offwidth, vis.global_.offheight = 1280, 960
-    vis.global_.azimuth, vis.global_.elevation = 150, -25
+    vis.global_.azimuth, vis.global_.elevation = 120, -28      # front-left: tripod out of the way
     vis.quality.shadowsize = 4096
     vis.map.znear = 0.005
     spec.stat.center = [0.12, 0.0, 0.15]

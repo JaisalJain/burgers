@@ -1,0 +1,69 @@
+# arm6 / "Burgers" design parameters (2026-10-04).
+# Units: mm, g, deg, N*m unless noted. Frame: Z up, arm bends toward +X, pitch axes along +Y.
+# ZERO POSE = "candle": every joint at 0, arm straight up.
+
+kinematics:
+  h_j1: 60        # J1 (base yaw) output plane above table
+  d1:   110       # J2 (shoulder) axis above table
+  a2:   160       # J2 axis -> J3 axis (upper arm)
+  a3:   150       # J3 axis -> wrist centre (J5 axis)
+  l_34: 75        # J3 axis -> J4 horn face (no kinematic effect)
+  l_56: 40        # wrist centre -> J6 flange
+  d6:   100       # wrist centre -> TCP (mid finger pad)
+  lateral_offset_y: 0
+  spherical_wrist: true   # J4, J5, J6 axes meet at the wrist centre
+
+joints:   # name: [axis, lower_deg, upper_deg, actuator, reduction]  (AS-BUILT limits)
+  j1: [Z, -170, 170, STS3215-C018 (12V), 1]
+  j2: [Y, -100, 100, STS3250 (12V), 2]    # 2:1 GT2 belt
+  j3: [Y, -110, 135, STS3250 (12V), 1]
+  j4: [Z, -170, 170, STS3215-C018 (12V), 1]
+  j5: [Y, -110, 110, STS3215-C018 (12V), 1]
+  j6: [Z, -170, 170, STS3215-C018 (12V), 1]
+  gripper: [prismatic x2 (finger_r mimics finger_l), 0, 30 mm per finger, STS3215-C018, rack-and-pinion pitch radius 10 mm]
+
+motion_limits:   # design limits for trajectories (servo no-load: J1/J4-J6 4.72, J2 3.94, J3 7.87 rad/s)
+  vmax_rad_s: [2.0, 2.0, 2.0, 3.0, 3.0, 3.0]
+  amax_rad_s2: [5.0, 5.0, 5.0, 10.0, 10.0, 10.0]
+
+actuators:
+  STS3215-C018: {voltage: 12, stall_kgcm: 30, rated_kgcm: 10, speed_s_per_60deg: 0.222, mass_g: 55, gear: 1/345, encoder: 12-bit, backlash_deg: 0.5}
+  STS3250:      {voltage: 12, stall_kgcm: 50, rated_kgcm: 16, speed_s_per_60deg: 0.133, mass_g: 74.5, encoder: 12-bit}
+  joint_torque_Nm: {j1: [rated 0.98, stall 2.94], j2: [rated 2.83, stall 8.82], j3: [rated 1.57, stall 4.90], j4_j6: [rated 0.98, stall 2.94]}
+
+payload:
+  rated_g: 200            # anywhere with TCP radius <= 300 mm; ~300 g practical ceiling
+  topdown_pick_band_mm: [120, 307.5]   # radius from the J1 axis, gripper pointing straight down
+  expected_open_loop_error_mm: "+/-2-3 (servo backlash) -> vision correction needed"
+  torque_use_v2_2: {j2_static_pct_rated: 71.2, j3_static_pct_rated: 72.7, j2_full_stretch_payload_pct: 83.5}
+
+gripper:
+  type: parallel 2-finger, rack-and-pinion, single servo
+  opening_mm: [0, 60]          # 0-30 per finger, closed gap 0.5 mm
+  finger_length_mm: 45
+  finger_width_mm: 20
+  pads: TPU 35 x 18 x 2 mm with 90 deg V-groove (accent blue), pad centre = TCP
+  normal_force_per_finger_N: 5.9   # 200 g, mu 0.5, 5 m/s2, SF 2
+  link6_plus_fingers_g: 161.7      # cap 164 g: no mass budget left at the wrist
+
+masses_v2_2_g: {base_link: 288.6, link1: 229.3, link2: 218.2, link3: 107.0, link4: 115.1, link5: 83.7, link6: 146.3, finger_l: 6.7, finger_r: 8.7, total_moving: 915.0}
+unmodelled_mass_g: "50-70 (screws, heat-set inserts, cables) -> add as an allowance in sim"
+
+named_poses:   # degrees j1..j6, fingers closed
+  zero: [0, 0, 0, 0, 0, 0]          # candle; calibration/export pose only
+  home: [0, 15, 80, 0, 85, 0]       # TCP (190.8, 0, 151.5) mm, gripper pointing down
+  rest: [0, -30, 130, 0, 60, 0]     # TCP (101.9, 0, 128.5) mm; don't push j3 past 130 here
+
+cameras:
+  wrist:
+    parent: link6                   # link6 frame = J6 flange (world z 460 at zero pose)
+    xyz_link_m: [0.035, 0.0, 0.045] # lens aperture (estimate, +/-3 mm along the optical axis)
+    optical_axis: "+Z of link6 (out of the gripper, toward the fingertips)"
+    fov_diag_deg: 80                # assumed; 4:3 640x480 -> vertical FOV ~53.4 deg
+    note: "fingertips enter the outer image edge when closed, by design"
+
+self_collision_map: "arm6/description/selfcollision_map.json: 1350 grid poses (j1=0, fingers closed), 132 collide, all with |j3| >= 110"
+
+base:
+  footprint_diameter_mm: 140
+  mounting: bolted to a baseplate/bench (tips over otherwise)

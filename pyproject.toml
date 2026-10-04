@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "burgers"
+version = "0.3.0"
+description = "Burgers: 6-DOF 3D-printed desktop arm - MuJoCo sim, kinematics, motion and scripted lab tasks"
+requires-python = ">=3.10"
+dependencies = [
+    "mujoco>=3.3",
+    "numpy",
+    "pillow",
+    "imageio[ffmpeg]",
+    "pyyaml",
+    "coacd",
+    "trimesh",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["burgers*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# ROS Jazzy on PYTHONPATH registers pytest plugins that need ROS deps; keep them out.
+addopts = "-q -p no:launch_testing -p no:launch_pytest -p no:launch_ros -p no:ament_flake8 -p no:ament_copyright -p no:ament_xmllint -p no:ament_pep257 -p no:ament_lint"

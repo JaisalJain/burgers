@@ -1,0 +1,893 @@
+<mujoco model="burgers_lab">
+  <compiler angle="radian" meshdir="../"/>
+
+  <option impratio="10" integrator="implicitfast" cone="elliptic"/>
+
+  <size nkey="2"/>
+
+  <statistic extent="0.8" center="0.12 0 0.15"/>
+
+  <visual>
+    <global azimuth="150" elevation="-25" offwidth="1280" offheight="960"/>
+    <headlight ambient="0.12 0.12 0.12" diffuse="0.18 0.18 0.18" specular="0.05 0.05 0.05"/>
+    <map znear="0.005"/>
+  </visual>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="t_lbl_pass" file="assets/textures/lbl_pass.png"/>
+    <texture type="2d" colorspace="linear" name="t_lbl_fail" file="assets/textures/lbl_fail.png"/>
+    <texture type="2d" colorspace="linear" name="t_lbl_inspect" file="assets/textures/lbl_inspect.png"/>
+    <texture type="2d" colorspace="linear" name="t_lbl_tray" file="assets/textures/lbl_tray.png"/>
+    <texture type="2d" colorspace="linear" name="t_banner" file="assets/textures/banner.png"/>
+    <texture type="2d" colorspace="linear" name="t_sign_robot" file="assets/textures/sign_robot.png"/>
+    <texture type="2d" colorspace="linear" name="t_sign_eyes" file="assets/textures/sign_eyes.png"/>
+    <texture type="2d" colorspace="linear" name="t_pegboard" file="assets/textures/pegboard.png"/>
+    <texture type="2d" colorspace="linear" name="t_cabinet_lbl" file="assets/textures/cabinet_lbl.png"/>
+    <texture type="2d" colorspace="auto" name="t_floor" builtin="checker" rgb1="0.55 0.57 0.58" rgb2="0.5 0.52 0.53" width="512" height="512"/>
+    <material name="m_lbl_pass" texture="t_lbl_pass"/>
+    <material name="m_lbl_fail" texture="t_lbl_fail"/>
+    <material name="m_lbl_inspect" texture="t_lbl_inspect"/>
+    <material name="m_lbl_tray" texture="t_lbl_tray"/>
+    <material name="m_banner" texture="t_banner"/>
+    <material name="m_sign_robot" texture="t_sign_robot"/>
+    <material name="m_sign_eyes" texture="t_sign_eyes"/>
+    <material name="m_pegboard" texture="t_pegboard"/>
+    <material name="m_cabinet_lbl" texture="t_cabinet_lbl"/>
+    <material name="m_floor" texture="t_floor" texrepeat="8 8" texuniform="true" reflectance="0.05"/>
+    <material name="m_bench" specular="0.3" shininess="0.4" reflectance="0.08" rgba="0.74 0.77 0.75 1"/>
+    <material name="m_lightpanel" emission="1" rgba="1 1 0.97 1"/>
+    <material name="m_polished" specular="0.9" shininess="0.9" reflectance="0.3" rgba="0.82 0.84 0.87 1"/>
+    <material name="m_steel" specular="0.7" shininess="0.7" reflectance="0.15" rgba="0.62 0.63 0.65 1"/>
+    <mesh name="base_link_shell" content_type="model/stl" file="arm6/description/meshes/base_link_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_joint" content_type="model/stl" file="arm6/description/meshes/base_link_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_accent" content_type="model/stl" file="arm6/description/meshes/base_link_accent.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_shell" content_type="model/stl" file="arm6/description/meshes/link1_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_joint" content_type="model/stl" file="arm6/description/meshes/link1_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_accent" content_type="model/stl" file="arm6/description/meshes/link1_accent.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_shell" content_type="model/stl" file="arm6/description/meshes/link2_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_joint" content_type="model/stl" file="arm6/description/meshes/link2_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_shell" content_type="model/stl" file="arm6/description/meshes/link3_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_joint" content_type="model/stl" file="arm6/description/meshes/link3_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_shell" content_type="model/stl" file="arm6/description/meshes/link4_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_joint" content_type="model/stl" file="arm6/description/meshes/link4_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_shell" content_type="model/stl" file="arm6/description/meshes/link5_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_joint" content_type="model/stl" file="arm6/description/meshes/link5_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_joint" content_type="model/stl" file="arm6/description/meshes/link6_joint.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="finger_l_shell" content_type="model/stl" file="arm6/description/meshes/finger_l_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="finger_l_accent" content_type="model/stl" file="arm6/description/meshes/finger_l_accent.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="finger_r_shell" content_type="model/stl" file="arm6/description/meshes/finger_r_shell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="finger_r_accent" content_type="model/stl" file="arm6/description/meshes/finger_r_accent.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h00" file="sim/assets/collision/base_link_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h01" file="sim/assets/collision/base_link_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h02" file="sim/assets/collision/base_link_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h03" file="sim/assets/collision/base_link_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h04" file="sim/assets/collision/base_link_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h05" file="sim/assets/collision/base_link_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h06" file="sim/assets/collision/base_link_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h07" file="sim/assets/collision/base_link_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h08" file="sim/assets/collision/base_link_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h09" file="sim/assets/collision/base_link_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h10" file="sim/assets/collision/base_link_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h11" file="sim/assets/collision/base_link_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h12" file="sim/assets/collision/base_link_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h13" file="sim/assets/collision/base_link_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h14" file="sim/assets/collision/base_link_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="base_link_h15" file="sim/assets/collision/base_link_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h00" file="sim/assets/collision/link1_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h01" file="sim/assets/collision/link1_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h02" file="sim/assets/collision/link1_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h03" file="sim/assets/collision/link1_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h04" file="sim/assets/collision/link1_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h05" file="sim/assets/collision/link1_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h06" file="sim/assets/collision/link1_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h07" file="sim/assets/collision/link1_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h08" file="sim/assets/collision/link1_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h09" file="sim/assets/collision/link1_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h10" file="sim/assets/collision/link1_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h11" file="sim/assets/collision/link1_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h12" file="sim/assets/collision/link1_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h13" file="sim/assets/collision/link1_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h14" file="sim/assets/collision/link1_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1_h15" file="sim/assets/collision/link1_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h00" file="sim/assets/collision/link2_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h01" file="sim/assets/collision/link2_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h02" file="sim/assets/collision/link2_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h03" file="sim/assets/collision/link2_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h04" file="sim/assets/collision/link2_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h05" file="sim/assets/collision/link2_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h06" file="sim/assets/collision/link2_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h07" file="sim/assets/collision/link2_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h08" file="sim/assets/collision/link2_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h09" file="sim/assets/collision/link2_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h10" file="sim/assets/collision/link2_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h11" file="sim/assets/collision/link2_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h12" file="sim/assets/collision/link2_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h13" file="sim/assets/collision/link2_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h14" file="sim/assets/collision/link2_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2_h15" file="sim/assets/collision/link2_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h00" file="sim/assets/collision/link3_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h01" file="sim/assets/collision/link3_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h02" file="sim/assets/collision/link3_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h03" file="sim/assets/collision/link3_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h04" file="sim/assets/collision/link3_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h05" file="sim/assets/collision/link3_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h06" file="sim/assets/collision/link3_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h07" file="sim/assets/collision/link3_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h08" file="sim/assets/collision/link3_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h09" file="sim/assets/collision/link3_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h10" file="sim/assets/collision/link3_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h11" file="sim/assets/collision/link3_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h12" file="sim/assets/collision/link3_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h13" file="sim/assets/collision/link3_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h14" file="sim/assets/collision/link3_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3_h15" file="sim/assets/collision/link3_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h00" file="sim/assets/collision/link4_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h01" file="sim/assets/collision/link4_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h02" file="sim/assets/collision/link4_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h03" file="sim/assets/collision/link4_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h04" file="sim/assets/collision/link4_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h05" file="sim/assets/collision/link4_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h06" file="sim/assets/collision/link4_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h07" file="sim/assets/collision/link4_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h08" file="sim/assets/collision/link4_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h09" file="sim/assets/collision/link4_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h10" file="sim/assets/collision/link4_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h11" file="sim/assets/collision/link4_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h12" file="sim/assets/collision/link4_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h13" file="sim/assets/collision/link4_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h14" file="sim/assets/collision/link4_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4_h15" file="sim/assets/collision/link4_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h00" file="sim/assets/collision/link5_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h01" file="sim/assets/collision/link5_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h02" file="sim/assets/collision/link5_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h03" file="sim/assets/collision/link5_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h04" file="sim/assets/collision/link5_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h05" file="sim/assets/collision/link5_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h06" file="sim/assets/collision/link5_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h07" file="sim/assets/collision/link5_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h08" file="sim/assets/collision/link5_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h09" file="sim/assets/collision/link5_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h10" file="sim/assets/collision/link5_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h11" file="sim/assets/collision/link5_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h12" file="sim/assets/collision/link5_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h13" file="sim/assets/collision/link5_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h14" file="sim/assets/collision/link5_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5_h15" file="sim/assets/collision/link5_h15.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h00" file="sim/assets/collision/link6_h00.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h01" file="sim/assets/collision/link6_h01.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h02" file="sim/assets/collision/link6_h02.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h03" file="sim/assets/collision/link6_h03.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h04" file="sim/assets/collision/link6_h04.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h05" file="sim/assets/collision/link6_h05.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h06" file="sim/assets/collision/link6_h06.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h07" file="sim/assets/collision/link6_h07.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h08" file="sim/assets/collision/link6_h08.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h09" file="sim/assets/collision/link6_h09.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h10" file="sim/assets/collision/link6_h10.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h11" file="sim/assets/collision/link6_h11.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h12" file="sim/assets/collision/link6_h12.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h13" file="sim/assets/collision/link6_h13.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h14" file="sim/assets/collision/link6_h14.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link6_h15" file="sim/assets/collision/link6_h15.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <geom name="bench_top" size="0.485 1 0.015" pos="-0.065 0 -0.015" type="box" rgba="0.74 0.77 0.75 1" material="m_bench"/>
+    <geom size="0.004 1 0.016" pos="0.424 0 -0.016" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.45 0.98 0.4" pos="-0.08 0 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.33 0.35 0.37 1" density="0"/>
+    <geom size="0.002 0.15 0.36" pos="0.372 -0.66 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.42 0.44 0.46 1" density="0"/>
+    <geom size="0.006 0.05 0.006" pos="0.378 -0.66 -0.14" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.75 0.75 1" density="0"/>
+    <geom size="0.002 0.15 0.36" pos="0.372 -0.33 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.42 0.44 0.46 1" density="0"/>
+    <geom size="0.006 0.05 0.006" pos="0.378 -0.33 -0.14" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.75 0.75 1" density="0"/>
+    <geom size="0.002 0.15 0.36" pos="0.372 0 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.42 0.44 0.46 1" density="0"/>
+    <geom size="0.006 0.05 0.006" pos="0.378 0 -0.14" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.75 0.75 1" density="0"/>
+    <geom size="0.002 0.15 0.36" pos="0.372 0.33 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.42 0.44 0.46 1" density="0"/>
+    <geom size="0.006 0.05 0.006" pos="0.378 0.33 -0.14" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.75 0.75 1" density="0"/>
+    <geom size="0.002 0.15 0.36" pos="0.372 0.66 -0.46" type="box" contype="0" conaffinity="0" group="1" rgba="0.42 0.44 0.46 1" density="0"/>
+    <geom size="0.006 0.05 0.006" pos="0.378 0.66 -0.14" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.75 0.75 1" density="0"/>
+    <geom size="0.45 0.98 0.03" pos="-0.08 0 -0.885" type="box" contype="0" conaffinity="0" group="1" rgba="0.12 0.12 0.13 1" density="0"/>
+    <geom name="floor" size="3 3 0.05" pos="0 0 -0.9" type="plane" contype="0" conaffinity="0" group="1" density="0" material="m_floor"/>
+    <geom name="wall" size="0.01 2 1.25" pos="-0.56 0 0.35" type="box" contype="0" conaffinity="0" group="1" rgba="0.9 0.9 0.87 1" density="0"/>
+    <geom size="1.5 0.01 1.25" pos="0.9 -1.4 0.35" type="box" contype="0" conaffinity="0" group="1" rgba="0.9 0.9 0.87 1" density="0"/>
+    <geom size="0.004 1 0.05" pos="-0.548 0 0.05" type="box" contype="0" conaffinity="0" group="1" rgba="0.8 0.81 0.79 1" density="0"/>
+    <geom size="0.3 0.08 0.008" pos="0.05 -0.45 1.55" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lightpanel"/>
+    <geom size="0.3 0.08 0.008" pos="0.05 0.45 1.55" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lightpanel"/>
+    <geom size="0.03 0.045 0.03" pos="0.6824 0 0.4065" quat="0.618466 0.342783 0.342783 0.618466" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.008 0.015" pos="0.6824 0 0.3715" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.009 0.64366" pos="0.8224 0 -0.27175" quat="0.993997 0 -0.10941 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.25 0.26 0.28 1" density="0"/>
+    <geom size="0.009 0.64366" pos="0.612448 0.121271 -0.27175" quat="0.993997 0.0947734 0.0546675 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.25 0.26 0.28 1" density="0"/>
+    <geom size="0.009 0.64366" pos="0.612425 -0.121258 -0.27175" quat="0.993997 -0.0947632 0.0546851 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.25 0.26 0.28 1" density="0"/>
+    <geom size="0.01 0.305" pos="-0.245 0 0.93" quat="0.707107 0 0.707107 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.025 0.02" pos="0.06 0 0.92" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.45 0.042 0.002" pos="-0.548 0 0.86" quat="0.5 0.5 0.5 0.5" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_banner"/>
+    <geom size="0.075 0.1 0.002" pos="-0.548 -0.16 0.47" quat="0.5 0.5 0.5 0.5" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_sign_robot"/>
+    <geom size="0.075 0.1 0.002" pos="-0.548 -0.34 0.47" quat="0.5 0.5 0.5 0.5" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_sign_eyes"/>
+    <geom size="0.3 0.25 0.004" pos="-0.546 0.3 0.47" quat="0.5 0.5 0.5 0.5" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_pegboard"/>
+    <geom size="0.004 0.07" pos="-0.54 0.1 0.55" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.006 0.05" pos="-0.54 0.16 0.57" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.9 0.3 0.1 1" density="0"/>
+    <geom size="0.004 0.08" pos="-0.54 0.22 0.54" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.2 0.2 0.22 1" density="0"/>
+    <geom size="0.006 0.06" pos="-0.54 0.3 0.56" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.004 0.09" pos="-0.54 0.4 0.53" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.006 0.04" pos="-0.54 0.48 0.58" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.9 0.75 0.1 1" density="0"/>
+    <geom size="0.012 0.06 0.002" pos="-0.538 0.4 0.36" type="box" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.09 0.3 0.006" pos="-0.47 -0.55 0.7" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.025 0.05" pos="-0.47 -0.78 0.756" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.55 0.3 0.08 0.9" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.78 0.82" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.06" pos="-0.47 -0.688 0.766" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.85 0.88 0.9 0.6" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.688 0.84" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.05" pos="-0.47 -0.596 0.756" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.2 0.35 0.7 0.9" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.596 0.82" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.06" pos="-0.47 -0.504 0.766" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.55 0.3 0.08 0.9" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.504 0.84" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.05" pos="-0.47 -0.412 0.756" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.85 0.88 0.9 0.6" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.412 0.82" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.025 0.06" pos="-0.47 -0.32 0.766" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.2 0.35 0.7 0.9" density="0"/>
+    <geom size="0.012 0.012" pos="-0.47 -0.32 0.84" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.11 0.09 0.02" pos="-0.3 0.62 0.02" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.035 0.05 0.14" pos="-0.36 0.62 0.18" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.09 0.06 0.03" pos="-0.3 0.62 0.33" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.07 0.08 0.008" pos="-0.27 0.62 0.15" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.022 0.03" pos="-0.27 0.62 0.27" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.006 0.02" pos="-0.28 0.6 0.22" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.006 0.02" pos="-0.27 0.62 0.22" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.006 0.02" pos="-0.26 0.64 0.22" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.009 0.0424264" pos="-0.22 0.602 0.39" quat="0.382683 0 -0.92388 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.009 0.0424264" pos="-0.22 0.638 0.39" quat="0.382683 0 -0.92388 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.03 0.012" pos="-0.32 0.685 0.1" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.03 0.012" pos="-0.32 0.555 0.1" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.004 0.03 0.01" pos="-0.188 0.62 0.03" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.17 0.16 0.07" pos="-0.16 -0.66 0.07" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.125 0.025" pos="-0.16 -0.66 0.165" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.45 0.47 0.49 1" density="0"/>
+    <geom size="0.112 0.026" pos="-0.16 -0.66 0.168" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.22 0.24 0.26 1" density="0"/>
+    <geom size="0.1 0.004" pos="-0.16 -0.66 0.18" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.2 0.32 0.62 1" density="0"/>
+    <geom size="0.008 0.06" pos="-0.3 -0.58 0.2" quat="0 1 0 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.006 0.0612372" pos="-0.245 -0.605 0.25" quat="0.76266 -0.267648 -0.588825 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.75 0.76 0.78 1" density="0"/>
+    <geom size="0.03 0.1 0.03" pos="0.01 -0.66 0.06" quat="0.948683 0 0.316228 0" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.008 0.004" pos="0.03 -0.71 0.08" quat="0.948683 0 0.316228 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.8 0.2 1" density="0"/>
+    <geom size="0.008 0.004" pos="0.03 -0.66 0.08" quat="0.948683 0 0.316228 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.9 0.15 0.1 1" density="0"/>
+    <geom size="0.008 0.004" pos="0.03 -0.61 0.08" quat="0.948683 0 0.316228 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.11 0.15 0.12" pos="0.27 -0.72 0.12" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.792 0.045" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.792 0.057" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.792 0.031" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.648 0.045" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.648 0.057" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.648 0.031" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.792 0.12" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.792 0.132" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.792 0.106" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.648 0.12" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.648 0.132" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.648 0.106" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.792 0.195" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.792 0.207" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.792 0.181" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.003 0.068 0.033" pos="0.381 -0.648 0.195" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.004 0.025 0.004" pos="0.386 -0.648 0.207" type="box" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.002 0.03 0.008" pos="0.384 -0.648 0.181" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.98 0.95 1" density="0"/>
+    <geom size="0.002 0.1 0.025" pos="0.382 -0.72 0.265" quat="0.5 0.5 0.5 0.5" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_cabinet_lbl"/>
+    <geom size="0.11 0.15 0.025" pos="0.27 -0.72 0.265" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.07 0.05 0.04" pos="0.27 0.62 0.04" type="box" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <geom size="0.07 0.05 0.004" pos="0.27 0.62 0.083" type="box" contype="0" conaffinity="0" group="1" rgba="0.929 0.929 0.918 1" density="0"/>
+    <geom size="0.03 0.012 0.0004" pos="0.365 0.62 0.02" type="box" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0"/>
+    <geom size="0.008 0.003" pos="0.24 0.645 0.088" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.122 0.435 0.922 1" density="0"/>
+    <geom size="0.1 0.07" pos="-0.02 0.8 0.07" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.75 0.85 0.9 0.35" density="0"/>
+    <geom size="0.1 0.1 0.04" pos="-0.02 0.8 0.14" type="ellipsoid" contype="0" conaffinity="0" group="1" rgba="0.75 0.85 0.9 0.35" density="0"/>
+    <geom size="0.015" pos="-0.02 0.8 0.185" contype="0" conaffinity="0" group="1" rgba="0.75 0.85 0.9 0.6" density="0"/>
+    <geom size="0.035 0.035 0.03" pos="0.34 0.4 0.03" type="box" contype="0" conaffinity="0" group="1" rgba="0.98 0.82 0.1 1" density="0"/>
+    <geom size="0.022 0.012" pos="0.34 0.4 0.072" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.85 0.08 0.06 1" density="0"/>
+    <geom size="0.004 0.196469" pos="-0.26 0.05 0.004" quat="0.707107 0.179954 0.683825 0" type="capsule" contype="0" conaffinity="0" group="1" rgba="0.18 0.192 0.208 1" density="0"/>
+    <camera name="front_cam" quat="0.618466 0.342783 0.342783 0.618466" pos="0.64 0 0.38"/>
+    <camera name="top_cam" quat="0.707107 0 0 -0.707107" pos="0.06 0 0.9" fovy="40"/>
+    <light name="ceiling_0" pos="0.35 0.45 1.5" dir="-0.157642 -0.283755 -0.94585" cutoff="70" exponent="2" diffuse="0.45 0.45 0.4365" specular="0.15 0.15 0.15"/>
+    <light name="ceiling_1" castshadow="false" pos="0.35 -0.45 1.5" dir="-0.157642 0.283755 -0.94585" cutoff="70" exponent="2" diffuse="0.27 0.27 0.2619" specular="0.15 0.15 0.15"/>
+    <light name="ceiling_2" castshadow="false" pos="-0.3 0 1.4" dir="0.274721 0 -0.961524" cutoff="70" exponent="2" diffuse="0.1575 0.1575 0.152775" specular="0.15 0.15 0.15"/>
+    <body name="base_link" gravcomp="1">
+      <inertial pos="-0.00194 0 0.031898" quat="0.000384205 0.722468 -0.000389723 0.691405" mass="0.28851" diaginertia="0.000708506 0.00051227 0.000487634"/>
+      <geom name="base_link_shell" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="base_link_shell"/>
+      <geom name="base_link_joint" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="base_link_joint"/>
+      <geom name="base_link_accent" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="base_link_accent"/>
+      <geom name="base_link_col00" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h00"/>
+      <geom name="base_link_col01" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h01"/>
+      <geom name="base_link_col02" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h02"/>
+      <geom name="base_link_col03" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h03"/>
+      <geom name="base_link_col04" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h04"/>
+      <geom name="base_link_col05" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h05"/>
+      <geom name="base_link_col06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h06"/>
+      <geom name="base_link_col07" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h07"/>
+      <geom name="base_link_col08" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h08"/>
+      <geom name="base_link_col09" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h09"/>
+      <geom name="base_link_col10" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h10"/>
+      <geom name="base_link_col11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h11"/>
+      <geom name="base_link_col12" pos="0 0 0" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h12"/>
+      <geom name="base_link_col13" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h13"/>
+      <geom name="base_link_col14" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h14"/>
+      <geom name="base_link_col15" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="base_link_h15"/>
+      <body name="link1" pos="0 0 0.06" gravcomp="1">
+        <inertial pos="-0.009829 -0.028259 0.022338" quat="0.635846 0.681958 0.137354 -0.334317" mass="0.244455" diaginertia="0.000294262 0.000284518 0.000132157"/>
+        <joint name="j1" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" actuatorgravcomp="true" armature="0.02" damping="0.623" frictionloss="0.05"/>
+        <geom name="link1_shell" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link1_shell"/>
+        <geom name="link1_joint" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link1_joint"/>
+        <geom name="link1_accent" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="link1_accent"/>
+        <geom name="link1_col00" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h00"/>
+        <geom name="link1_col01" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h01"/>
+        <geom name="link1_col02" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h02"/>
+        <geom name="link1_col03" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h03"/>
+        <geom name="link1_col04" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h04"/>
+        <geom name="link1_col05" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h05"/>
+        <geom name="link1_col06" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h06"/>
+        <geom name="link1_col07" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h07"/>
+        <geom name="link1_col08" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h08"/>
+        <geom name="link1_col09" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h09"/>
+        <geom name="link1_col10" pos="0 0 -0.06" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h10"/>
+        <geom name="link1_col11" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h11"/>
+        <geom name="link1_col12" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h12"/>
+        <geom name="link1_col13" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h13"/>
+        <geom name="link1_col14" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h14"/>
+        <geom name="link1_col15" pos="0 0 -0.06" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link1_h15"/>
+        <body name="link2" pos="0 0 0.05" gravcomp="1">
+          <inertial pos="-7.4e-05 -0.004866 0.080161" quat="0.999232 -0.0390947 4.79281e-05 0.00269265" mass="0.232623" diaginertia="0.00110832 0.00109649 6.64756e-05"/>
+          <joint name="j2" range="-1.7453 1.7453" actuatorfrcrange="-8.82 8.82" actuatorgravcomp="true" armature="0.08" damping="2.239" frictionloss="0.1" axis="0 1 0"/>
+          <geom name="link2_shell" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link2_shell"/>
+          <geom name="link2_joint" pos="0 0 -0.11" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link2_joint"/>
+          <geom name="link2_col00" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h00"/>
+          <geom name="link2_col01" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h01"/>
+          <geom name="link2_col02" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h02"/>
+          <geom name="link2_col03" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h03"/>
+          <geom name="link2_col04" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h04"/>
+          <geom name="link2_col05" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h05"/>
+          <geom name="link2_col06" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h06"/>
+          <geom name="link2_col07" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h07"/>
+          <geom name="link2_col08" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h08"/>
+          <geom name="link2_col09" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h09"/>
+          <geom name="link2_col10" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h10"/>
+          <geom name="link2_col11" pos="0 0 -0.11" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h11"/>
+          <geom name="link2_col12" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h12"/>
+          <geom name="link2_col13" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h13"/>
+          <geom name="link2_col14" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h14"/>
+          <geom name="link2_col15" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link2_h15"/>
+          <body name="link3" pos="0 0 0.16" gravcomp="1">
+            <inertial pos="-0.009047 -0.00079 0.039225" quat="0.990708 -0.0105434 -0.135446 -0.00639618" mass="0.11403" diaginertia="0.0001092 0.000102381 4.71472e-05"/>
+            <joint name="j3" range="-1.9199 2.3562" actuatorfrcrange="-4.9 4.9" actuatorgravcomp="true" armature="0.02" damping="0.623" frictionloss="0.05" axis="0 1 0"/>
+            <geom name="link3_shell" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link3_shell"/>
+            <geom name="link3_joint" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link3_joint"/>
+            <geom name="link3_col00" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h00"/>
+            <geom name="link3_col01" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h01"/>
+            <geom name="link3_col02" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h02"/>
+            <geom name="link3_col03" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h03"/>
+            <geom name="link3_col04" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h04"/>
+            <geom name="link3_col05" pos="0 0 -0.27" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h05"/>
+            <geom name="link3_col06" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h06"/>
+            <geom name="link3_col07" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h07"/>
+            <geom name="link3_col08" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h08"/>
+            <geom name="link3_col09" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h09"/>
+            <geom name="link3_col10" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h10"/>
+            <geom name="link3_col11" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h11"/>
+            <geom name="link3_col12" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h12"/>
+            <geom name="link3_col13" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h13"/>
+            <geom name="link3_col14" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h14"/>
+            <geom name="link3_col15" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link3_h15"/>
+            <body name="link4" pos="0 0 0.075" gravcomp="1">
+              <inertial pos="-4e-06 -0.024817 0.048198" quat="0.962071 0.2728 -3.07935e-05 7.87088e-05" mass="0.122718" diaginertia="0.000144315 0.00011711 4.63684e-05"/>
+              <joint name="j4" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" actuatorgravcomp="true" armature="0.02" damping="0.623" frictionloss="0.03"/>
+              <geom name="link4_shell" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link4_shell"/>
+              <geom name="link4_joint" pos="0 0 -0.345" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link4_joint"/>
+              <geom name="link4_col00" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h00"/>
+              <geom name="link4_col01" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h01"/>
+              <geom name="link4_col02" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h02"/>
+              <geom name="link4_col03" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h03"/>
+              <geom name="link4_col04" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h04"/>
+              <geom name="link4_col05" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h05"/>
+              <geom name="link4_col06" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h06"/>
+              <geom name="link4_col07" pos="0 0 -0.345" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h07"/>
+              <geom name="link4_col08" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h08"/>
+              <geom name="link4_col09" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h09"/>
+              <geom name="link4_col10" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h10"/>
+              <geom name="link4_col11" pos="0 0 -0.345" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h11"/>
+              <geom name="link4_col12" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h12"/>
+              <geom name="link4_col13" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h13"/>
+              <geom name="link4_col14" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h14"/>
+              <geom name="link4_col15" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link4_h15"/>
+              <body name="link5" pos="0 0 0.075" gravcomp="1">
+                <inertial pos="-0.01115 -0.001491 0.01741" quat="0.499372 0.485476 0.693628 0.183904" mass="0.0892455" diaginertia="3.04695e-05 2.69892e-05 1.91344e-05"/>
+                <joint name="j5" range="-1.9199 1.9199" actuatorfrcrange="-2.94 2.94" actuatorgravcomp="true" armature="0.02" damping="0.623" frictionloss="0.03" axis="0 1 0"/>
+                <geom name="link5_shell" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link5_shell"/>
+                <geom name="link5_joint" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link5_joint"/>
+                <geom name="link5_col00" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h00"/>
+                <geom name="link5_col01" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h01"/>
+                <geom name="link5_col02" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h02"/>
+                <geom name="link5_col03" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h03"/>
+                <geom name="link5_col04" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h04"/>
+                <geom name="link5_col05" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h05"/>
+                <geom name="link5_col06" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h06"/>
+                <geom name="link5_col07" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h07"/>
+                <geom name="link5_col08" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h08"/>
+                <geom name="link5_col09" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h09"/>
+                <geom name="link5_col10" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h10"/>
+                <geom name="link5_col11" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h11"/>
+                <geom name="link5_col12" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h12"/>
+                <geom name="link5_col13" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h13"/>
+                <geom name="link5_col14" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h14"/>
+                <geom name="link5_col15" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link5_h15"/>
+                <body name="link6" pos="0 0 0.04" gravcomp="1">
+                  <inertial pos="-0.008369 -0.007635 0.016703" quat="-0.0983623 0.65215 0.162805 0.733839" mass="0.149613" diaginertia="0.00013143 0.000110796 6.18825e-05"/>
+                  <joint name="j6" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" actuatorgravcomp="true" armature="0.02" damping="0.623" frictionloss="0.02"/>
+                  <geom name="link6_joint" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link6_joint"/>
+                  <geom name="link6_col00" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h00"/>
+                  <geom name="link6_col01" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h01"/>
+                  <geom name="link6_col02" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h02"/>
+                  <geom name="link6_col03" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h03"/>
+                  <geom name="link6_col04" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h04"/>
+                  <geom name="link6_col05" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h05"/>
+                  <geom name="link6_col06" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h06"/>
+                  <geom name="link6_col07" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h07"/>
+                  <geom name="link6_col08" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h08"/>
+                  <geom name="link6_col09" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h09"/>
+                  <geom name="link6_col10" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h10"/>
+                  <geom name="link6_col11" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h11"/>
+                  <geom name="link6_col12" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h12"/>
+                  <geom name="link6_col13" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h13"/>
+                  <geom name="link6_col14" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h14"/>
+                  <geom name="link6_col15" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.3 0.3 0.4" mesh="link6_h15"/>
+                  <camera name="wrist_cam" quat="0 1 0 0" pos="0.035 0 0.042" fovy="53.4"/>
+                  <body name="finger_l" pos="0 0 0.06" gravcomp="1">
+                    <inertial pos="-0.000593 -3e-06 -0.007216" quat="0.986763 -0.149731 0.0205226 -0.0588106" mass="0.00716352" diaginertia="2.35773e-06 2.18608e-06 5.56251e-07"/>
+                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="2" axis="0 1 0"/>
+                    <geom name="finger_l_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_l_shell"/>
+                    <geom name="finger_l_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_l_accent"/>
+                    <geom name="finger_l_plate" size="0.01 0.0015 0.02445" pos="0 0.0037 -0.00355" type="box" group="3" rgba="0.2 0.4 0.9 0.4"/>
+                    <geom name="finger_l_pad" size="0.009 0.001 0.0175" pos="0 0.0012 0" type="box" condim="4" group="3" priority="1" friction="1 0.02 0.001" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.4 0.9 0.4"/>
+                  </body>
+                  <body name="finger_r" pos="0 0 0.06" gravcomp="1">
+                    <inertial pos="0.001134 -0.003218 -0.017647" quat="0.99924 0.0236551 -0.0272707 0.0146805" mass="0.00924222" diaginertia="6.14806e-06 5.48875e-06 1.05616e-06"/>
+                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" armature="0.01" damping="2" axis="0 -1 0"/>
+                    <geom name="finger_r_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_r_shell"/>
+                    <geom name="finger_r_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_r_accent"/>
+                    <geom name="finger_r_plate" size="0.01 0.0015 0.02445" pos="0 -0.0037 -0.00355" type="box" group="3" rgba="0.2 0.4 0.9 0.4"/>
+                    <geom name="finger_r_pad" size="0.009 0.001 0.0175" pos="0 -0.0012 0" type="box" condim="4" group="3" priority="1" friction="1 0.02 0.001" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.4 0.9 0.4"/>
+                  </body>
+                  <body name="tcp" pos="0 0 0.06" gravcomp="1"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="tray" pos="0.2 0 0">
+      <geom name="tray_base" size="0.105 0.095 0.002" pos="0 0 0.002" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom size="0.0015 0.095 0.005" pos="-0.1035 0 0.005" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom size="0.0015 0.095 0.005" pos="0.1035 0 0.005" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom size="0.105 0.0015 0.005" pos="0 -0.0935 0.005" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom size="0.105 0.0015 0.005" pos="0 0.0935 0.005" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom size="0.101 0.006 0.0004" pos="0 0 0.0044" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_tray"/>
+      <geom name="tray_m1_ped" size="0.008 0.008" pos="-0.075 0.055 0.012" type="cylinder" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0532925 0.0398002 0.0145" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0520637 0.0389399 0.0265" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0542345 0.0404598 0.02615" quat="0.88112 -0.115075 -0.364972 -0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0509828 0.0438006 0.0145" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0496234 0.0431667 0.0265" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0520251 0.0442866 0.02615" quat="0.90198 -0.0828279 -0.373612 -0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.049403 0.0481413 0.0145" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0479541 0.0477531 0.0265" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0505138 0.0484389 0.02615" quat="0.915976 -0.0499502 -0.37941 -0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0486008 0.0526904 0.0145" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0471065 0.0525596 0.0265" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0497465 0.0527906 0.02615" quat="0.923 -0.0166924 -0.382319 -0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0486008 0.0573096 0.0145" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0471065 0.0574404 0.0265" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0497465 0.0572094 0.02615" quat="0.923 0.0166924 -0.382319 0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.049403 0.0618587 0.0145" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0479541 0.0622469 0.0265" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0505138 0.0615611 0.02615" quat="0.915976 0.0499502 -0.37941 0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0509828 0.0661994 0.0145" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0496234 0.0668333 0.0265" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0520251 0.0657134 0.02615" quat="0.90198 0.0828279 -0.373612 0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0532925 0.0701998 0.0145" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0520637 0.0710601 0.0265" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0542345 0.0695402 0.02615" quat="0.88112 0.115075 -0.364972 0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0967075 0.0701998 0.0145" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0979363 0.0710601 0.0265" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0957655 0.0695402 0.02615" quat="0.277816 0.364972 -0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0990172 0.0661994 0.0145" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.100377 0.0668333 0.0265" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0979749 0.0657134 0.02615" quat="0.199964 0.373612 -0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.100597 0.0618587 0.0145" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.102046 0.0622469 0.0265" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0994862 0.0615611 0.02615" quat="0.12059 0.37941 -0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.101399 0.0573096 0.0145" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.102893 0.0574404 0.0265" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.100254 0.0572094 0.02615" quat="0.0402991 0.382319 -0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.101399 0.0526904 0.0145" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.102893 0.0525596 0.0265" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.100254 0.0527906 0.02615" quat="-0.0402991 0.382319 0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.100597 0.0481413 0.0145" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.102046 0.0477531 0.0265" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0994862 0.0484389 0.02615" quat="-0.12059 0.37941 0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0990172 0.0438006 0.0145" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.100377 0.0431667 0.0265" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0979749 0.0442866 0.02615" quat="-0.199964 0.373612 0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0967075 0.0398002 0.0145" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0979363 0.0389399 0.0265" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0957655 0.0404598 0.02615" quat="-0.277816 0.364972 0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom name="tray_m2_ped" size="0.008 0.008" pos="-0.025 0.055 0.012" type="cylinder" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.00329247 0.0398002 0.0145" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00206374 0.0389399 0.0265" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0042345 0.0404598 0.02615" quat="0.88112 -0.115075 -0.364972 -0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.000982844 0.0438006 0.0145" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.000376618 0.0431667 0.0265" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0020251 0.0442866 0.02615" quat="0.90198 -0.0828279 -0.373612 -0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.000597034 0.0481413 0.0145" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00204592 0.0477531 0.0265" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.00051378 0.0484389 0.02615" quat="0.915976 -0.0499502 -0.37941 -0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.00139916 0.0526904 0.0145" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00289345 0.0525596 0.0265" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.000253536 0.0527906 0.02615" quat="0.923 -0.0166924 -0.382319 -0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.00139916 0.0573096 0.0145" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00289345 0.0574404 0.0265" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.000253536 0.0572094 0.02615" quat="0.923 0.0166924 -0.382319 0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.000597034 0.0618587 0.0145" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00204592 0.0622469 0.0265" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.00051378 0.0615611 0.02615" quat="0.915976 0.0499502 -0.37941 0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.000982844 0.0661994 0.0145" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.000376618 0.0668333 0.0265" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0020251 0.0657134 0.02615" quat="0.90198 0.0828279 -0.373612 0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.00329247 0.0701998 0.0145" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00206374 0.0710601 0.0265" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0042345 0.0695402 0.02615" quat="0.88112 0.115075 -0.364972 0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0467075 0.0701998 0.0145" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0479363 0.0710601 0.0265" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0457655 0.0695402 0.02615" quat="0.277816 0.364972 -0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0490172 0.0661994 0.0145" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0503766 0.0668333 0.0265" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0479749 0.0657134 0.02615" quat="0.199964 0.373612 -0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.050597 0.0618587 0.0145" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0520459 0.0622469 0.0265" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0494862 0.0615611 0.02615" quat="0.12059 0.37941 -0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0513992 0.0573096 0.0145" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0528935 0.0574404 0.0265" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0502535 0.0572094 0.02615" quat="0.0402991 0.382319 -0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0513992 0.0526904 0.0145" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0528935 0.0525596 0.0265" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0502535 0.0527906 0.02615" quat="-0.0402991 0.382319 0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.050597 0.0481413 0.0145" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0520459 0.0477531 0.0265" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0494862 0.0484389 0.02615" quat="-0.12059 0.37941 0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0490172 0.0438006 0.0145" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0503766 0.0431667 0.0265" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0479749 0.0442866 0.02615" quat="-0.199964 0.373612 0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.0467075 0.0398002 0.0145" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.0479363 0.0389399 0.0265" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.0457655 0.0404598 0.02615" quat="-0.277816 0.364972 0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom name="tray_m3_ped" size="0.008 0.008" pos="0.025 0.055 0.012" type="cylinder" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0467075 0.0398002 0.0145" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0479363 0.0389399 0.0265" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0457655 0.0404598 0.02615" quat="0.88112 -0.115075 -0.364972 -0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0490172 0.0438006 0.0145" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0503766 0.0431667 0.0265" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0479749 0.0442866 0.02615" quat="0.90198 -0.0828279 -0.373612 -0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.050597 0.0481413 0.0145" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0520459 0.0477531 0.0265" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0494862 0.0484389 0.02615" quat="0.915976 -0.0499502 -0.37941 -0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0513992 0.0526904 0.0145" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0528935 0.0525596 0.0265" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0502535 0.0527906 0.02615" quat="0.923 -0.0166924 -0.382319 -0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0513992 0.0573096 0.0145" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0528935 0.0574404 0.0265" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0502535 0.0572094 0.02615" quat="0.923 0.0166924 -0.382319 0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.050597 0.0618587 0.0145" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0520459 0.0622469 0.0265" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0494862 0.0615611 0.02615" quat="0.915976 0.0499502 -0.37941 0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0490172 0.0661994 0.0145" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0503766 0.0668333 0.0265" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0479749 0.0657134 0.02615" quat="0.90198 0.0828279 -0.373612 0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0467075 0.0701998 0.0145" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0479363 0.0710601 0.0265" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0457655 0.0695402 0.02615" quat="0.88112 0.115075 -0.364972 0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.00329247 0.0701998 0.0145" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00206374 0.0710601 0.0265" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0042345 0.0695402 0.02615" quat="0.277816 0.364972 -0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.000982844 0.0661994 0.0145" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.000376618 0.0668333 0.0265" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0020251 0.0657134 0.02615" quat="0.199964 0.373612 -0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.000597034 0.0618587 0.0145" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00204592 0.0622469 0.0265" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.00051378 0.0615611 0.02615" quat="0.12059 0.37941 -0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.00139916 0.0573096 0.0145" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00289345 0.0574404 0.0265" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.000253536 0.0572094 0.02615" quat="0.0402991 0.382319 -0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.00139916 0.0526904 0.0145" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00289345 0.0525596 0.0265" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="-0.000253536 0.0527906 0.02615" quat="-0.0402991 0.382319 0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="-0.000597034 0.0481413 0.0145" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.00204592 0.0477531 0.0265" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.00051378 0.0484389 0.02615" quat="-0.12059 0.37941 0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.000982844 0.0438006 0.0145" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="-0.000376618 0.0431667 0.0265" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0020251 0.0442866 0.02615" quat="-0.199964 0.373612 0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.00329247 0.0398002 0.0145" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.00206374 0.0389399 0.0265" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0042345 0.0404598 0.02615" quat="-0.277816 0.364972 0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom name="tray_m4_ped" size="0.008 0.008" pos="0.075 0.055 0.012" type="cylinder" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0967075 0.0398002 0.0145" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0979363 0.0389399 0.0265" quat="0.953717 0 0 -0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0957655 0.0404598 0.02615" quat="0.88112 -0.115075 -0.364972 -0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0990172 0.0438006 0.0145" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.100377 0.0431667 0.0265" quat="0.976296 0 0 -0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0979749 0.0442866 0.02615" quat="0.90198 -0.0828279 -0.373612 -0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.100597 0.0481413 0.0145" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.102046 0.0477531 0.0265" quat="0.991445 0 0 -0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0994862 0.0484389 0.02615" quat="0.915976 -0.0499502 -0.37941 -0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.101399 0.0526904 0.0145" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.102893 0.0525596 0.0265" quat="0.999048 0 0 -0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.100254 0.0527906 0.02615" quat="0.923 -0.0166924 -0.382319 -0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.101399 0.0573096 0.0145" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.102893 0.0574404 0.0265" quat="0.999048 0 0 0.0436194" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.100254 0.0572094 0.02615" quat="0.923 0.0166924 -0.382319 0.0402991" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.100597 0.0618587 0.0145" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.102046 0.0622469 0.0265" quat="0.991445 0 0 0.130526" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0994862 0.0615611 0.02615" quat="0.915976 0.0499502 -0.37941 0.12059" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0990172 0.0661994 0.0145" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.100377 0.0668333 0.0265" quat="0.976296 0 0 0.21644" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0979749 0.0657134 0.02615" quat="0.90198 0.0828279 -0.373612 0.199964" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0967075 0.0701998 0.0145" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0979363 0.0710601 0.0265" quat="0.953717 0 0 0.300706" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0957655 0.0695402 0.02615" quat="0.88112 0.115075 -0.364972 0.277816" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0532925 0.0701998 0.0145" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0520637 0.0710601 0.0265" quat="0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0542345 0.0695402 0.02615" quat="0.277816 0.364972 -0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0509828 0.0661994 0.0145" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0496234 0.0668333 0.0265" quat="0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0520251 0.0657134 0.02615" quat="0.199964 0.373612 -0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.049403 0.0618587 0.0145" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0479541 0.0622469 0.0265" quat="0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0505138 0.0615611 0.02615" quat="0.12059 0.37941 -0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0486008 0.0573096 0.0145" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0471065 0.0574404 0.0265" quat="0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0497465 0.0572094 0.02615" quat="0.0402991 0.382319 -0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0486008 0.0526904 0.0145" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0471065 0.0525596 0.0265" quat="-0.0436194 0 0 0.999048" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0497465 0.0527906 0.02615" quat="-0.0402991 0.382319 0.0166924 0.923" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.049403 0.0481413 0.0145" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0479541 0.0477531 0.0265" quat="-0.130526 0 0 0.991445" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0505138 0.0484389 0.02615" quat="-0.12059 0.37941 0.0499502 0.915976" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0509828 0.0438006 0.0145" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0496234 0.0431667 0.0265" quat="-0.21644 0 0 0.976296" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0520251 0.0442866 0.02615" quat="-0.199964 0.373612 0.0828279 0.90198" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00261845 0.0105" pos="0.0532925 0.0398002 0.0145" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00261845 0.0015" pos="0.0520637 0.0389399 0.0265" quat="-0.300706 0 0 0.953717" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00261845 0.0005" pos="0.0542345 0.0404598 0.02615" quat="-0.277816 0.364972 0.115075 0.88112" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom name="tray_c1_ped" size="0.005 0.011" pos="-0.075 -0.055 0.015" type="cylinder" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0512336 -0.0583402 0.0165" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0497482 -0.0585489 0.0305" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0523724 -0.0581801 0.03015" quat="0.921629 -0.0266946 -0.381751 -0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.051 -0.055 0.0165" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0495 -0.055 0.0305" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.05215 -0.055 0.03015" quat="0.92388 0 -0.382683 0" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0512336 -0.0516598 0.0165" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0497482 -0.0514511 0.0305" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0523724 -0.0518199 0.03015" quat="0.921629 0.0266946 -0.381751 0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0987664 -0.0516598 0.0165" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.100252 -0.0514511 0.0305" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0976276 -0.0518199 0.03015" quat="0.0644466 0.381751 -0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.099 -0.055 0.0165" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.1005 -0.055 0.0305" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.09785 -0.055 0.03015" quat="0 0.382683 0 0.92388" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0987664 -0.0583402 0.0165" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.100252 -0.0585489 0.0305" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0976276 -0.0581801 0.03015" quat="-0.0644466 0.381751 0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom name="tray_c2_ped" size="0.005 0.011" pos="-0.025 -0.055 0.015" type="cylinder" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.00123357 -0.0583402 0.0165" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.000251836 -0.0585489 0.0305" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.00237237 -0.0581801 0.03015" quat="0.921629 -0.0266946 -0.381751 -0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.001 -0.055 0.0165" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0005 -0.055 0.0305" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.00215 -0.055 0.03015" quat="0.92388 0 -0.382683 0" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.00123357 -0.0516598 0.0165" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.000251836 -0.0514511 0.0305" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.00237237 -0.0518199 0.03015" quat="0.921629 0.0266946 -0.381751 0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0487664 -0.0516598 0.0165" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0502518 -0.0514511 0.0305" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0476276 -0.0518199 0.03015" quat="0.0644466 0.381751 -0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.049 -0.055 0.0165" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0505 -0.055 0.0305" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.04785 -0.055 0.03015" quat="0 0.382683 0 0.92388" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="-0.0487664 -0.0583402 0.0165" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0502518 -0.0585489 0.0305" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="-0.0476276 -0.0581801 0.03015" quat="-0.0644466 0.381751 0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom name="tray_c3_ped" size="0.005 0.011" pos="0.025 -0.055 0.015" type="cylinder" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0487664 -0.0583402 0.0165" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0502518 -0.0585489 0.0305" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0476276 -0.0581801 0.03015" quat="0.921629 -0.0266946 -0.381751 -0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.049 -0.055 0.0165" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0505 -0.055 0.0305" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.04785 -0.055 0.03015" quat="0.92388 0 -0.382683 0" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0487664 -0.0516598 0.0165" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0502518 -0.0514511 0.0305" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0476276 -0.0518199 0.03015" quat="0.921629 0.0266946 -0.381751 0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.00123357 -0.0516598 0.0165" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.000251836 -0.0514511 0.0305" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.00237237 -0.0518199 0.03015" quat="0.0644466 0.381751 -0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.001 -0.055 0.0165" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.0005 -0.055 0.0305" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.00215 -0.055 0.03015" quat="0 0.382683 0 0.92388" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.00123357 -0.0583402 0.0165" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="-0.000251836 -0.0585489 0.0305" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.00237237 -0.0581801 0.03015" quat="-0.0644466 0.381751 0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom name="tray_c4_ped" size="0.005 0.011" pos="0.075 -0.055 0.015" type="cylinder" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0987664 -0.0583402 0.0165" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.100252 -0.0585489 0.0305" quat="0.997564 0 0 -0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0976276 -0.0581801 0.03015" quat="0.921629 -0.0266946 -0.381751 -0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.099 -0.055 0.0165" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.1005 -0.055 0.0305" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.09785 -0.055 0.03015" quat="0.92388 0 -0.382683 0" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0987664 -0.0516598 0.0165" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.100252 -0.0514511 0.0305" quat="0.997564 0 0 0.0697565" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0976276 -0.0518199 0.03015" quat="0.921629 0.0266946 -0.381751 0.0644466" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0512336 -0.0516598 0.0165" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0497482 -0.0514511 0.0305" quat="0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0523724 -0.0518199 0.03015" quat="0.0644466 0.381751 -0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.051 -0.055 0.0165" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0495 -0.055 0.0305" quat="0 0 0 1" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.05215 -0.055 0.03015" quat="0 0.382683 0 0.92388" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.003 0.00197824 0.0125" pos="0.0512336 -0.0583402 0.0165" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0015 0.00197824 0.0015" pos="0.0497482 -0.0585489 0.0305" quat="-0.0697565 0 0 0.997564" type="box" rgba="0.8 0.82 0.86 1"/>
+      <geom size="0.0021213 0.00197824 0.0005" pos="0.0523724 -0.0581801 0.03015" quat="-0.0644466 0.381751 0.0266946 0.921629" type="box" rgba="0.8 0.82 0.86 1"/>
+    </body>
+    <body name="fixture" pos="0 0.19 0">
+      <geom name="fixture_plinth" size="0.04 0.04 0.015" pos="0 0 0.015" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom name="fixture_stage" size="0.045 0.045 0.003" pos="0 0 0.033" type="box" rgba="0.122 0.435 0.922 1"/>
+      <geom name="fixture_ped" size="0.007 0.011" pos="0 0 0.047" type="cylinder" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0206832 -0.0173553 0.049" quat="0.939693 0 0 -0.34202" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0218323 -0.0183194 0.0635" quat="0.939693 0 0 -0.34202" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0198022 -0.0166161 0.06315" quat="0.868163 -0.130885 -0.359605 -0.315985" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0233827 -0.0135 0.049" quat="0.965926 0 0 -0.258819" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0246817 -0.01425 0.0635" quat="0.965926 0 0 -0.258819" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0223868 -0.012925 0.06315" quat="0.892399 -0.0990458 -0.369644 -0.239118" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0253717 -0.00923454 0.049" quat="0.984808 0 0 -0.173648" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0267812 -0.00974757 0.0635" quat="0.984808 0 0 -0.173648" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0242911 -0.00884122 0.06315" quat="0.909844 -0.0664523 -0.37687 -0.16043" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0265898 -0.0046885 0.049" quat="0.996195 0 0 -0.0871557" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.028067 -0.00494897 0.0635" quat="0.996195 0 0 -0.0871557" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0254573 -0.00448881 0.06315" quat="0.920364 -0.0333531 -0.381227 -0.0805214" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.027 0 0.049" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0285 0 0.0635" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.02585 0 0.06315" quat="0.92388 0 -0.382683 0" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0265898 0.0046885 0.049" quat="0.996195 0 0 0.0871557" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.028067 0.00494897 0.0635" quat="0.996195 0 0 0.0871557" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0254573 0.00448881 0.06315" quat="0.920364 0.0333531 -0.381227 0.0805214" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0253717 0.00923454 0.049" quat="0.984808 0 0 0.173648" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0267812 0.00974757 0.0635" quat="0.984808 0 0 0.173648" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0242911 0.00884122 0.06315" quat="0.909844 0.0664523 -0.37687 0.16043" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0233827 0.0135 0.049" quat="0.965926 0 0 0.258819" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0246817 0.01425 0.0635" quat="0.965926 0 0 0.258819" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0223868 0.012925 0.06315" quat="0.892399 0.0990458 -0.369644 0.239118" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="0.0206832 0.0173553 0.049" quat="0.939693 0 0 0.34202" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="0.0218323 0.0183194 0.0635" quat="0.939693 0 0 0.34202" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="0.0198022 0.0166161 0.06315" quat="0.868163 0.130885 -0.359605 0.315985" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0206832 0.0173553 0.049" quat="0.34202 0 0 0.939693" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0218323 0.0183194 0.0635" quat="0.34202 0 0 0.939693" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0198022 0.0166161 0.06315" quat="0.315985 0.359605 -0.130885 0.868163" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0233827 0.0135 0.049" quat="0.258819 0 0 0.965926" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0246817 0.01425 0.0635" quat="0.258819 0 0 0.965926" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0223868 0.012925 0.06315" quat="0.239118 0.369644 -0.0990458 0.892399" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0253717 0.00923454 0.049" quat="0.173648 0 0 0.984808" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0267812 0.00974757 0.0635" quat="0.173648 0 0 0.984808" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0242911 0.00884122 0.06315" quat="0.16043 0.37687 -0.0664523 0.909844" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0265898 0.0046885 0.049" quat="0.0871557 0 0 0.996195" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.028067 0.00494897 0.0635" quat="0.0871557 0 0 0.996195" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0254573 0.00448881 0.06315" quat="0.0805214 0.381227 -0.0333531 0.920364" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.027 0 0.049" quat="0 0 0 1" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0285 0 0.0635" quat="0 0 0 1" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.02585 0 0.06315" quat="0 0.382683 0 0.92388" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0265898 -0.0046885 0.049" quat="-0.0871557 0 0 0.996195" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.028067 -0.00494897 0.0635" quat="-0.0871557 0 0 0.996195" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0254573 -0.00448881 0.06315" quat="-0.0805214 0.381227 0.0333531 0.920364" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0253717 -0.00923454 0.049" quat="-0.173648 0 0 0.984808" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0267812 -0.00974757 0.0635" quat="-0.173648 0 0 0.984808" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0242911 -0.00884122 0.06315" quat="-0.16043 0.37687 0.0664523 0.909844" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0233827 -0.0135 0.049" quat="-0.258819 0 0 0.965926" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0246817 -0.01425 0.0635" quat="-0.258819 0 0 0.965926" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0223868 -0.012925 0.06315" quat="-0.239118 0.369644 0.0990458 0.892399" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.003 0.00266219 0.013" pos="-0.0206832 -0.0173553 0.049" quat="-0.34202 0 0 0.939693" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.00266219 0.0015" pos="-0.0218323 -0.0183194 0.0635" quat="-0.34202 0 0 0.939693" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0021213 0.00266219 0.0005" pos="-0.0198022 -0.0166161 0.06315" quat="-0.315985 0.359605 0.130885 0.868163" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.034 0.01 0.0004" pos="0 -0.034 0.0364" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_inspect"/>
+    </body>
+    <body name="bin_pass" pos="0.045 -0.205 0">
+      <geom name="bin_pass_floor" size="0.041 0.041 0.0015" pos="0 0 0.0015" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0015 0.041 0.0225" pos="-0.0395 0 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.041 0.0015 0.0225" pos="0 -0.0395 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0018 0.041 0.0015" pos="-0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.041 0.0018 0.0015" pos="0 -0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.0015 0.041 0.0225" pos="0.0395 0 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.041 0.0015 0.0225" pos="0 0.0395 0.0225" type="box" rgba="0.929 0.929 0.918 1"/>
+      <geom size="0.0018 0.041 0.0015" pos="0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.041 0.0018 0.0015" pos="0 0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.09 0.65 0.25 1" density="0"/>
+      <geom size="0.0342 0.01292 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_pass"/>
+    </body>
+    <body name="bin_fail" pos="-0.045 -0.205 0">
+      <geom name="bin_fail_floor" size="0.041 0.041 0.0015" pos="0 0 0.0015" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0015 0.041 0.0225" pos="-0.0395 0 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.041 0.0015 0.0225" pos="0 -0.0395 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0018 0.041 0.0015" pos="-0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.041 0.0018 0.0015" pos="0 -0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.0015 0.041 0.0225" pos="0.0395 0 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.041 0.0015 0.0225" pos="0 0.0395 0.0225" type="box" rgba="0.18 0.192 0.208 1"/>
+      <geom size="0.0018 0.041 0.0015" pos="0.0395 0 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.041 0.0018 0.0015" pos="0 0.0395 0.0465" type="box" contype="0" conaffinity="0" group="1" rgba="0.85 0.15 0.12 1" density="0"/>
+      <geom size="0.0342 0.01292 0.0003" pos="0 0 0.0033" quat="0.707107 0 0 0.707107" type="box" contype="0" conaffinity="0" group="1" density="0" material="m_lbl_fail"/>
+    </body>
+    <body name="staging" pos="0.18 0.52 0">
+      <geom name="staging_plate" size="0.05 0.085 0.002" pos="0 0 0.002" type="box" rgba="0.929 0.929 0.918 1"/>
+    </body>
+    <body name="spec_M1" pos="0.125 0.055 0.0302">
+      <joint name="spec_M1_jnt" type="free"/>
+      <geom name="spec_M1" size="0.015 0.01" type="cylinder" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.06 0.06 0.06 1" mass="0.025"/>
+      <geom size="0.009 0.0002" pos="0 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.78 0.8 0.83 1" density="0" material="m_polished"/>
+      <geom size="0.0025 0.00025" pos="0.0115 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0"/>
+    </body>
+    <body name="spec_M2" pos="0.175 0.055 0.0302">
+      <joint name="spec_M2_jnt" type="free"/>
+      <geom name="spec_M2" size="0.015 0.01" type="cylinder" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.62 0.1 0.08 1" mass="0.025"/>
+      <geom size="0.009 0.0002" pos="0 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.78 0.8 0.83 1" density="0" material="m_polished"/>
+      <geom size="0.0025 0.00025" pos="0.0115 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="1 0.85 0.1 1" density="0"/>
+    </body>
+    <body name="spec_M3" pos="0.225 0.055 0.0302">
+      <joint name="spec_M3_jnt" type="free"/>
+      <geom name="spec_M3" size="0.015 0.01" type="cylinder" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.1 0.42 0.18 1" mass="0.025"/>
+      <geom size="0.009 0.0002" pos="0 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.78 0.8 0.83 1" density="0" material="m_polished"/>
+      <geom size="0.0025 0.00025" pos="0.0115 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="1 0.5 0 1" density="0"/>
+    </body>
+    <body name="spec_M4" pos="0.275 0.055 0.0302">
+      <joint name="spec_M4_jnt" type="free"/>
+      <geom name="spec_M4" size="0.015 0.01" type="cylinder" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.1 0.2 0.55 1" mass="0.025"/>
+      <geom size="0.009 0.0002" pos="0 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.78 0.8 0.83 1" density="0" material="m_polished"/>
+      <geom size="0.0025 0.00025" pos="0.0115 0 0.0101" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.9 0.2 0.8 1" density="0"/>
+    </body>
+    <body name="spec_C1" pos="0.125 -0.055 0.0287">
+      <joint name="spec_C1_jnt" type="free"/>
+      <geom name="spec_C1" size="0.01 0.01 0.0025" type="box" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.62 0.63 0.65 1" mass="0.016" material="m_steel"/>
+      <geom size="0.0025 0.0002" pos="0.0055 0.0055 0.00255" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.85 0.9 1" density="0"/>
+    </body>
+    <body name="spec_C2" pos="0.175 -0.055 0.0287">
+      <joint name="spec_C2_jnt" type="free"/>
+      <geom name="spec_C2" size="0.01 0.01 0.0025" type="box" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.62 0.63 0.65 1" mass="0.016" material="m_steel"/>
+      <geom size="0.0025 0.0002" pos="0.0055 0.0055 0.00255" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.6 0.95 0.2 1" density="0"/>
+    </body>
+    <body name="spec_C3" pos="0.225 -0.055 0.0287">
+      <joint name="spec_C3_jnt" type="free"/>
+      <geom name="spec_C3" size="0.01 0.01 0.0025" type="box" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.62 0.63 0.65 1" mass="0.016" material="m_steel"/>
+      <geom size="0.0025 0.0002" pos="0.0055 0.0055 0.00255" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.55 0.3 0.9 1" density="0"/>
+    </body>
+    <body name="spec_C4" pos="0.275 -0.055 0.0287">
+      <joint name="spec_C4_jnt" type="free"/>
+      <geom name="spec_C4" size="0.01 0.01 0.0025" type="box" condim="4" friction="0.6 0.01 0.001" solref="0.004" rgba="0.62 0.63 0.65 1" mass="0.016" material="m_steel"/>
+      <geom size="0.0025 0.0002" pos="0.0055 0.0055 0.00255" type="cylinder" contype="0" conaffinity="0" group="1" rgba="1 0.55 0.7 1" density="0"/>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="base_link" body2="link1"/>
+    <exclude body1="finger_l" body2="finger_r"/>
+  </contact>
+
+  <equality>
+    <joint joint1="finger_r" joint2="finger_l"/>
+  </equality>
+
+  <actuator>
+    <general name="a_j1" joint="j1" ctrlrange="-2.9671 2.9671" forcelimited="true" forcerange="-2.94 2.94" biastype="affine" gainprm="33.69" biasprm="0 -33.69 -2.14"/>
+    <general name="a_j2" joint="j2" ctrlrange="-1.7453 1.7453" forcelimited="true" forcerange="-8.82 8.82" biastype="affine" gainprm="101.07" biasprm="0 -101.07 -4.281"/>
+    <general name="a_j3" joint="j3" ctrlrange="-1.9199 2.3562" forcelimited="true" forcerange="-4.9 4.9" biastype="affine" gainprm="56.15" biasprm="0 -56.15 -1.805"/>
+    <general name="a_j4" joint="j4" ctrlrange="-2.9671 2.9671" forcelimited="true" forcerange="-2.94 2.94" biastype="affine" gainprm="33.69" biasprm="0 -33.69 -0.889"/>
+    <general name="a_j5" joint="j5" ctrlrange="-1.9199 1.9199" forcelimited="true" forcerange="-2.94 2.94" biastype="affine" gainprm="33.69" biasprm="0 -33.69 -0.884"/>
+    <general name="a_j6" joint="j6" ctrlrange="-2.9671 2.9671" forcelimited="true" forcerange="-2.94 2.94" biastype="affine" gainprm="33.69" biasprm="0 -33.69 -0.86"/>
+    <general name="a_grip" joint="finger_l" ctrlrange="0 0.03" forcelimited="true" forcerange="-20 20" biastype="affine" gainprm="2000" biasprm="0 -2000 -40"/>
+  </actuator>
+
+  <keyframe>
+    <key name="home" qpos="0 0.261799 1.39626 0 1.48353 0 0 0 0.125 0.055 0.0302 1 0 0 0 0.175 0.055 0.0302 1 0 0 0 0.225 0.055 0.0302 1 0 0 0 0.275 0.055 0.0302 1 0 0 0 0.125 -0.055 0.0287 1 0 0 0 0.175 -0.055 0.0287 1 0 0 0 0.225 -0.055 0.0287 1 0 0 0 0.275 -0.055 0.0287 1 0 0 0" ctrl="0 0.261799 1.39626 0 1.48353 0 0"/>
+    <key name="rest" qpos="0 -0.523599 2.26893 0 1.0472 0 0 0 0.125 0.055 0.0302 1 0 0 0 0.175 0.055 0.0302 1 0 0 0 0.225 0.055 0.0302 1 0 0 0 0.275 0.055 0.0302 1 0 0 0 0.125 -0.055 0.0287 1 0 0 0 0.175 -0.055 0.0287 1 0 0 0 0.225 -0.055 0.0287 1 0 0 0 0.275 -0.055 0.0287 1 0 0 0" ctrl="0 -0.523599 2.26893 0 1.0472 0 0"/>
+  </keyframe>
+</mujoco>

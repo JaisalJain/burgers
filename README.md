@@ -11,7 +11,7 @@
 | **Arm** | 6R with a spherical wrist; reach about 0.46 m; 200 g payload; Feetech STS servos; 0–60 mm parallel gripper |
 | **Simulation** | MuJoCo 3, 500 Hz. Servo model with back-EMF and stall limits; collision model validated against CAD (recall 100 %, false positives 0.25 %). |
 | **Motion** | Closed-form IK (all branches) with a DLS fallback; time-optimal synchronised profiles; Cartesian lines; ≤ 0.05° RMS tracking |
-| **Task** | Tray → inspection fixture → PASS/FAIL bin, with grasp verification, retry and gentle placement. 100 % sorted over 50 randomised episodes with 0 unintended collisions. |
+| **Task** | Tray → inspection fixture → PASS/FAIL bin, with grasp verification, retry and gentle placement. 718/718 specimens sorted over 100 randomised episodes with 0 unintended collisions. |
 
 ## Contents
 [Quick start](#quick-start) · [Interactive simulator](#interactive-simulator) · [Watch the task](#watch-the-task) · [Python API](#python-api) · [Evaluation](#evaluation) · [Recording demonstrations](#recording-demonstrations) · [Command reference](#command-reference) · [Architecture](#architecture) · [Development](#development) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap)
@@ -39,14 +39,20 @@ burgers sim
 This opens the lab world once and gives you a prompt. Every command runs in the same window, and the arm holds its pose between commands, as the real servos would.
 
 ```text
+burgers> rest
+rest: 0.84 s, TCP (101.9, -0.0, 128.5) mm, error 0.02 mm
 burgers> home
-home: 0.84 s, TCP (190.8, 0.0, 151.5) mm, error 0.02 mm
+home: 0.84 s, TCP (190.9, -0.0, 151.5) mm, error 0.04 mm
 burgers> move 0.2 0.1 0.12
 move to (0.200, 0.100, 0.120): 0.61 s, TCP (200.0, 100.0, 120.0) mm, error 0.07 mm
 burgers> open; line 0.2 0.1 0.08; close
+gripper 59.7 mm
+line to (0.200, 0.100, 0.080): 0.65 s, TCP (200.0, 100.0, 80.0) mm, error 0.04 mm
+gripper 0.7 mm
 burgers> view wrist
+camera: wrist
 burgers> sort 2
-  pick mount M1 (PASS) from tray_m1 → fixture → inspect → regrasp → PASS bin  [14.8 s]
+  pick mount M1 (PASS) from tray_m1 → fixture → inspect → regrasp → PASS bin  [14.1 s]
   pick mount M2 (FAIL) from tray_m2 → fixture → inspect → regrasp → FAIL bin  [15.6 s]
 sorted 2/2 correctly, 0 unintended collisions; 6 left on the tray
 burgers> quit
@@ -77,7 +83,7 @@ Session controls:
 burgers demo                       # loops randomised episodes until you close the window
 burgers demo --speed 2 --specimens 3 --episodes 1
 ```
-The terminal narrates each specimen. One specimen takes about 14 s of sim time, and a 6–8 specimen episode about 100 s.
+The terminal narrates each specimen. One specimen takes about 15 s and a 6–8 specimen episode about 105 s, both in real time.
 
 ## Python API
 ```python
@@ -112,7 +118,7 @@ Results print in the terminal; the per-episode details go to `outputs/sort_summa
 | Sorted correctly | specimens that ended up in the bin matching their label | ≥ 90 % | 100 % |
 | Unintended collisions | any arm contact other than the fingers touching the specimen being handled | 0 | 0 |
 | Max torque / stall | highest joint torque as a fraction of the servo's stall torque | ≤ 0.90 | 0.75 |
-| Mean cycle time | simulated seconds per specimen, tray to bin | — | 14.6 s |
+| Mean cycle time | simulated seconds per specimen, tray to bin | — | 14.9 s |
 
 ## Recording demonstrations
 Demonstrations are the Phase 4 training data:

@@ -59,23 +59,30 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`dev/progress.md`]
 | Torque on that path | ≤ **0.75 × stall** (gate ≤ 0.90) |
 | Path check | rejects self-collision and robot–tray paths |
 
-### M3: scripted sorting (50 randomised episodes, seed 0)
-| Check | Result |
-|---|---|
-| Specimens sorted correctly | **358 / 358 (100 %)**, gate ≥ 90 %; all 50 episodes fully successful |
-| Failure breakdown by stage | none; 0 retries needed (recovery path covered by an injected-failure test) |
-| Unintended collisions | **0** |
-| Torque saturation | none; max \|τ\|/stall 0.56 / 0.67 / 0.46 / 0.04 / 0.74 / 0.72 |
-| Mean cycle time per specimen | **13.15 s** (12.2–14.4 s; tray → fixture → inspect → bin) |
-| Demo | `docs/media/sort_demo.gif`; full mp4s and npz demos in `outputs/` |
+### M3: scripted sorting (randomised episodes, seed 0)
+Results are with the final v0.4 expert, including gentle bin placement.
+- **Gate:** episodes 0–49.
+- **Confirmation run:** 100 episodes (718 specimens).
 
-**Robustness beyond the gate:** Gaussian xy error on the perceived specimen poses, 137 specimens per level.
+| Check | Gate (50 episodes) | 100 episodes |
+|---|---|---|
+| Specimens sorted correctly (gate ≥ 90 %) | **358 / 358 (100 %)**; all episodes fully successful | **718 / 718 (100 %)** |
+| Failure breakdown by stage | none; 0 retries (recovery covered by an injected-failure test) | none; 0 retries |
+| Unintended collisions | **0** | **0** |
+| Torque saturation (limit 0.90) | none. Max \|τ\|/stall: 0.56 / 0.63 / 0.47 / 0.04 / 0.75 / 0.72 | none (max 0.75, J5) |
+| Mean cycle time per specimen | **14.9 s** (14.0–16.1 s; tray → fixture → inspect → bin) | 14.9 s |
+| Mean RMS tracking | 0.005–0.026° per joint | — |
+| Demo | `docs/media/sort_demo.gif`; mp4s and npz demos from `burgers eval --video` / `burgers record` | |
+
+The first Phase 3 run, before gentle placement, sorted 358/358 at 13.15 s per specimen. Each specimen now takes about 1.7 s longer, because it is lowered into the bin instead of dropped from about 75 mm.
+
+**Robustness beyond the gate:** Gaussian xy error on the perceived specimen poses, 20 episodes (137 specimens) per level, seed 1000.
 
 | σ | Sorted correctly | Retries | Unintended contacts |
 |---|---|---|---|
 | 0 | 100 % | 0 | 0 |
-| 2 mm | 99.3 % | 5 | 21 (brief finger–pedestal/rim rubs on lift) |
-| 3.5 mm | 46.7 % | 51 | 88 |
+| 2 mm | 100 % | 6 | 16 (brief finger–pedestal/rim rubs on lift) |
+| 3.5 mm (Phase 3 expert) | 46.7 % | 51 | 88 |
 
 ## Design decisions
 - **History rewrite (approved):** the local initial commit was amended before the first push to drop `.venv` (64 MB).

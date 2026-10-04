@@ -248,3 +248,41 @@ An in-hand offset compensation at PLACE was tried and reverted: it moved the fin
 - **README** rewritten around running the robot. The Python snippet is tested (`tests/test_readme_snippet.py`), and `scripts/check_readme.sh` passes from a fresh clone in a clean `env -i` shell and in a ROS-sourced shell.
 - **Failure log:** `docs/readme_check.md`.
 - **tests:** 30 passed.
+
+---
+
+## v0.4: professional layout, persistent sim session, gentle bin placement ✅
+**Structure:**
+- The package is now layered: `control/`, `model/`, `world/`, `robot.py`, `tasks/`, `recorder.py`, `ui/`, `cli.py`.
+- A single `burgers` command replaces `scripts/*.py`: `sim`, `demo`, `eval`, `record`, `build`, `validate`, `render`.
+- `tools/make_sim_model.py` became `burgers.model.build`.
+- Docs are reorganised (`design/`, `reports/`, `dev/`), with a new `architecture.md` (Mermaid diagrams), `development.md`, a `docs/README.md` index, and the README rebuilt around the CLI.
+- CI: GitHub Actions runs ruff, `burgers build --check` and pytest with OSMesa.
+- Ruff config added; lint is clean.
+
+**`burgers sim`: one window, many commands.**
+- A physics thread keeps the world running and the arm holding its pose between commands; the terminal prompt runs in the main thread.
+- Commands: `home` / `rest` / `zero`, `move`, `line`, `joints`, `jog`, `open` / `close` / `grip`, `sort N`, `shuffle`, `reset`, `view`, `speed`, `status`.
+- Ctrl+C cancels the running command; `--headless` runs without a window; `-c` / `--exit` for scripting.
+- Viewer panels are hidden (Tab shows them).
+- The MuJoCo 3.14 passive viewer segfaults at interpreter shutdown after a programmatic close, so viewer commands end with `runtime.hard_exit()`.
+
+**Gentle placement** (user request: "drop it gently, go a bit lower"):
+- The arm lowers into the bin to the lowest collision-free height, ending about 4 mm above the floor or stack (tilt-aware), instead of releasing about 75 mm above the floor.
+- The wrist camera faces the bin centre, so its off-axis housing clears the walls.
+- The gripper opens only 3 mm per side, then retreats.
+- Drop spots moved to ±20 mm, and the emptiest quadrant is chosen first.
+- Fixes found in the 100-episode runs:
+  - PLACE corrects the in-hand height (a coupon held 2.6 mm low was pushed into the fixture pedestal).
+  - The fixture pedestal went from Ø14 to Ø12 mm.
+
+**Recording** stays: it is the Phase 4 data path. It is now `burgers record`, documented in `docs/dataset.md`.
+
+**Gate (re-run):**
+
+| Run | Result |
+|---|---|
+| 50 episodes (seed 0) | 358/358 (100 %), 0 unintended collisions, 0 retries, max torque 0.75 stall (J5), 14.9 s per specimen |
+| 100 episodes (seed 0) | 718/718 (100 %), 0 unintended collisions |
+| σ = 2 mm perception noise, 20 episodes | 137/137 (100 %), 6 retries, 16 brief finger rubs |
+| tests | 40 passed (about 32 s); ruff clean; `tools/check_readme.sh` passes |

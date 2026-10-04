@@ -4,22 +4,30 @@ Writes ``outputs/sort_summary.json`` (per-episode and aggregate metrics), option
 (front | wrist side by side, 30 fps) and optional LeRobot-style demo files.
 
 Usage:
-    MUJOCO_GL=egl python scripts/run_sort.py --episodes 50 --seed 0 --workers 8
-    MUJOCO_GL=egl python scripts/run_sort.py --episodes 3 --video --record
+    python scripts/run_sort.py                                # 1 episode, ~15 s, metrics in the terminal
+    python scripts/run_sort.py --episodes 50 --workers 8      # evaluation
+    python scripts/run_sort.py --episodes 3 --video --record  # videos + demonstration data
 """
 from __future__ import annotations
 
-import argparse
-import json
-import multiprocessing as mp
-import os
-import time
-from collections import Counter
+import sys
 from pathlib import Path
 
-import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # run from anywhere, even without install
+from burgers import runtime  # noqa: E402
 
-from burgers.paths import OUTPUTS
+runtime.headless()
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+import os  # noqa: E402
+import time  # noqa: E402
+from collections import Counter  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from burgers.paths import OUTPUTS  # noqa: E402
 
 
 def run_one(args: tuple[int, int, bool, bool, tuple[int, int], Path, float]) -> dict:
@@ -83,7 +91,7 @@ def summarize(eps: list[dict]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--episodes", type=int, default=5)
+    ap.add_argument("--episodes", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--video", action="store_true", help="write mp4 for the first --video-episodes episodes")
@@ -116,8 +124,23 @@ def main() -> None:
     summary["wall_time_s"] = round(time.time() - t0, 1)
     summary["seed"] = args.seed
     summary["obs_noise_mm"] = args.obs_noise_mm
-    (args.out / "sort_summary.json").write_text(json.dumps({"summary": summary, "episodes": eps}, indent=1))
-    print(json.dumps(summary, indent=1))
+    out_json = args.out / "sort_summary.json"
+    out_json.write_text(json.dumps({"summary": summary, "episodes": eps}, indent=1))
+    tq = summary["max_torque_frac_per_joint"]
+    j = int(np.argmax(tq))
+    print()
+    print(f"Sorted correctly      : {summary['sorted_correctly']}/{summary['specimens']} "
+          f"({summary['sorted_correctly_pct']} %) in {summary['episodes']} episode(s)")
+    print(f"Unintended collisions : {summary['unintended_collisions']}")
+    print(f"Max torque / stall    : {tq[j]:.2f} (J{j + 1}); saturation limit 0.90")
+    print(f"Mean cycle time       : {summary['mean_cycle_time_s']} s per specimen")
+    print(f"Failures by stage     : {summary['failure_breakdown'] or 'none'} (retries {summary['retries']})")
+    print(f"Wall time             : {summary['wall_time_s']} s")
+    print(f"Summary JSON          : {out_json}")
+    if any(e.get("video") for e in eps):
+        print(f"Videos                : {args.out}/sort_ep*.mp4")
+    if any(e.get("demo") for e in eps):
+        print(f"Demonstrations        : {args.out}/demos/episode_*.npz")
 
 
 if __name__ == "__main__":

@@ -2,10 +2,18 @@
 
 Usage:  python scripts/validate_collision.py [--model sim/burgers.xml]
 """
-import argparse
+import sys
+from pathlib import Path
 
-from burgers.collision_check import named_pose_contacts, validate
-from burgers.paths import ROBOT_XML
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from burgers import runtime  # noqa: E402
+
+runtime.headless()
+
+import argparse  # noqa: E402
+
+from burgers.collision_check import named_pose_contacts, validate  # noqa: E402
+from burgers.paths import ROBOT_XML  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])

@@ -10,7 +10,6 @@
   <visual>
     <global azimuth="120" elevation="-28" offwidth="1280" offheight="960"/>
     <headlight ambient="0.12 0.12 0.12" diffuse="0.18 0.18 0.18" specular="0.05 0.05 0.05"/>
-    <map znear="0.005"/>
   </visual>
 
   <asset>

@@ -1,17 +1,26 @@
 """Render one still per scene camera (640x480) to outputs/, plus small copies in docs/media/.
 
-Usage:  MUJOCO_GL=egl python scripts/render_cameras.py [--key home] [--settle 0.5]
+Usage:  python scripts/render_cameras.py [--key home] [--settle 0.5]
 """
 from __future__ import annotations
 
-import argparse
+import sys
+from pathlib import Path
 
-import mujoco
-import numpy as np
-from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from burgers import runtime  # noqa: E402
 
-from burgers.paths import MEDIA, OUTPUTS
-from burgers.scene import build_model
+runtime.headless()
+
+import argparse  # noqa: E402
+
+import mujoco  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from burgers.paths import MEDIA, OUTPUTS  # noqa: E402
+from burgers.robot import make_renderer  # noqa: E402
+from burgers.scene import build_model  # noqa: E402
 
 CAMERAS = ("front_cam", "top_cam", "wrist_cam")
 
@@ -23,7 +32,7 @@ def render_stills(key: str = "home", settle: float = 0.5, size: tuple[int, int] 
     mujoco.mj_resetDataKeyframe(m, d, m.key(key).id)
     for _ in range(int(settle / m.opt.timestep)):
         mujoco.mj_step(m, d)
-    r = mujoco.Renderer(m, size[1], size[0])
+    r = make_renderer(m, size[1], size[0])
     out = {}
     try:
         for cam in CAMERAS:

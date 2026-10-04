@@ -2,11 +2,18 @@
 
 Usage:  python scripts/build_scene.py [--out sim/lab.xml]
 """
-import argparse
+import sys
 from pathlib import Path
 
-from burgers.paths import LAB_XML
-from burgers.scene import export_lab_xml
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from burgers import runtime  # noqa: E402
+
+runtime.headless()
+
+import argparse  # noqa: E402
+
+from burgers.paths import LAB_XML  # noqa: E402
+from burgers.scene import export_lab_xml  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])

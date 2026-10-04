@@ -581,7 +581,6 @@ def build_spec(cfg: SceneConfig | None = None, robot_xml: Path = ROBOT_XML) -> t
     vis.global_.offwidth, vis.global_.offheight = 1280, 960
     vis.global_.azimuth, vis.global_.elevation = 120, -28      # front-left: tripod out of the way
     vis.quality.shadowsize = 4096
-    vis.map.znear = 0.005
     spec.stat.center = [0.12, 0.0, 0.15]
     spec.stat.extent = 0.8
 

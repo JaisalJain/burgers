@@ -16,6 +16,7 @@ still passes through the actuator's force limit (stall torque).
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
@@ -30,6 +31,15 @@ from burgers.trajectory import Trajectory
 ARM_JOINTS = ("j1", "j2", "j3", "j4", "j5", "j6")
 PAD_CLOSED_GAP = 0.0004      # m, pad-to-pad gap at finger q = 0
 FINGERS = ("finger_l", "finger_r")
+
+
+def make_renderer(model: mujoco.MjModel, height: int, width: int) -> mujoco.Renderer:
+    """Offscreen renderer; on a GL backend failure, raise with a hint on how to fix it."""
+    try:
+        return mujoco.Renderer(model, height, width)
+    except Exception as e:  # backend-specific error types (EGL, OSMesa, GLFW)
+        from burgers.runtime import EGL_HINT
+        raise RuntimeError(f"{EGL_HINT} (MUJOCO_GL={os.environ.get('MUJOCO_GL', 'unset')}: {e})") from e
 
 
 @dataclass
@@ -212,7 +222,7 @@ class BurgersSim:
         """RGB image (H, W, 3) from a named camera."""
         key = (width, height)
         if key not in self._renderers:
-            self._renderers[key] = mujoco.Renderer(self.m, height, width)
+            self._renderers[key] = make_renderer(self.m, height, width)
         r = self._renderers[key]
         r.update_scene(self.d, camera=camera)
         return r.render().copy()

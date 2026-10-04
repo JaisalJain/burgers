@@ -3,10 +3,10 @@ import mujoco
 import numpy as np
 import pytest
 
-from burgers.collision_check import robot_body_ids
-from burgers.kinematics import Kinematics
+from burgers.control.kinematics import Kinematics
+from burgers.model.collision import robot_body_ids
 from burgers.paths import LAB_XML, SIM_DIR
-from burgers.scene import SPECIMEN_DIMS, build_model, build_spec, export_lab_xml
+from burgers.world.scene import SPECIMEN_DIMS, build_model, build_spec, export_lab_xml
 
 
 @pytest.fixture(scope="module")

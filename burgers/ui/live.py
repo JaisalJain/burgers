@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from burgers.robot import BurgersSim
@@ -26,7 +27,7 @@ class LiveView:
         self._wall0 = 0.0
         self._next = 0.0
 
-    def __call__(self, sim: "BurgersSim") -> None:
+    def __call__(self, sim: BurgersSim) -> None:
         if self._sim0 is None or sim.t < self._sim0:          # first call or sim was reset
             self._sim0, self._wall0, self._next = sim.t, time.perf_counter(), sim.t
         if sim.t < self._next:
@@ -42,11 +43,11 @@ class LiveView:
             self._sim0, self._wall0 = sim.t, time.perf_counter()
 
 
-def chain(*hooks: Callable[["BurgersSim"], None] | None) -> Callable[["BurgersSim"], None]:
+def chain(*hooks: Callable[[BurgersSim], None] | None) -> Callable[[BurgersSim], None]:
     """Combine several step hooks into one."""
     active = [h for h in hooks if h is not None]
 
-    def _hook(sim: "BurgersSim") -> None:
+    def _hook(sim: BurgersSim) -> None:
         for h in active:
             h(sim)
     return _hook

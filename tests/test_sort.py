@@ -53,10 +53,14 @@ def test_fixed_seed_episode_sorts_everything(sim: BurgersSim) -> None:
     first = [st for _, sid, st in expert.log if sid == setup.order[0]]
     expected = ["tray:PREGRASP", "tray:DESCEND", "tray:CLOSE", "tray:VERIFY_GRASP", "tray:LIFT", "tray:VERIFY_LIFT",
                 "TO_FIXTURE", "PLACE", "RELEASE", "RETREAT", "INSPECT", "fixture:PREGRASP", "fixture:DESCEND",
-                "fixture:CLOSE", "fixture:VERIFY_GRASP", "fixture:LIFT", "fixture:VERIFY_LIFT", "TO_BIN", "DROP",
-                "NEXT"]
+                "fixture:CLOSE", "fixture:VERIFY_GRASP", "fixture:LIFT", "fixture:VERIFY_LIFT", "TO_BIN", "LOWER",
+                "DROP", "NEXT"]
     assert first == expected
     assert len(rec) > 0.9 * res.duration * 30                 # 30 Hz samples over the episode
+    # gentle drop: every specimen was released low inside its bin, not from above the rim
+    lowered = [sid for _, sid, st in expert.log if st == "LOWER"]
+    assert sorted(lowered) == sorted(setup.order)
+    assert not [st for _, _, st in expert.log if st.startswith("LOWER_SKIPPED")]
 
 
 def test_failed_grasp_retries_once_then_skips(sim: BurgersSim) -> None:

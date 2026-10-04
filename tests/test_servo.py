@@ -1,5 +1,5 @@
 """M1 gate: the servo step test still passes with the collision model and mass allowance."""
-from burgers.servo_check import step_response
+from burgers.model.servo import step_response
 
 
 def test_step_response() -> None:

@@ -1,5 +1,5 @@
 """M1 gate: CoACD collision model vs. the Fusion self-collision ground truth."""
-from burgers.collision_check import named_pose_contacts, validate
+from burgers.model.collision import named_pose_contacts, validate
 
 
 def test_selfcollision_confusion_matrix() -> None:

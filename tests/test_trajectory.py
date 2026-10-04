@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from burgers.kinematics import Kinematics, topdown_rot
-from burgers.trajectory import TrajectoryError, plan_cartesian_line, plan_joint, plan_waypoints
+from burgers.control.kinematics import Kinematics, topdown_rot
+from burgers.control.trajectory import TrajectoryError, plan_cartesian_line, plan_joint, plan_waypoints
 
 
 @pytest.fixture(scope="module")

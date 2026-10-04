@@ -6,7 +6,7 @@ Per specimen (explicit state machine, :class:`Stage`)::
     -> VERIFY_GRASP (finger gap ~ object width, both fingers touching) -> LIFT -> VERIFY_LIFT
     -> TO_FIXTURE -> PLACE -> RELEASE -> RETREAT -> INSPECT (wrist-camera snapshot)
     -> REGRASP (descend/close/verify/lift at the fixture) -> TO_BIN (PASS/FAIL by label)
-    -> DROP -> NEXT
+    -> LOWER (into the bin, just above the floor or the stack below) -> DROP (gentle release) -> NEXT
 
 A failed grasp verification is retried once (re-open, re-plan from the current object pose);
 a second failure skips the specimen and logs the stage. Every motion segment is swept with
@@ -18,19 +18,19 @@ Specimen poses and pass/fail labels come from simulator ground truth (vision is 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from enum import Enum, auto
 from pathlib import Path
-from typing import Callable
 
 import mujoco
 import numpy as np
 from PIL import Image
 
-from burgers.kinematics import IKError, topdown_rot, wrap_pi
+from burgers.control.kinematics import IKError, topdown_rot, wrap_pi
+from burgers.control.trajectory import Trajectory, TrajectoryError, plan_cartesian_line, plan_joint
 from burgers.robot import BurgersSim
-from burgers.scene import SPECIMEN_DIMS
-from burgers.trajectory import Trajectory, TrajectoryError, plan_cartesian_line, plan_joint
+from burgers.world.scene import SPECIMEN_DIMS
 
 TASK = "Pick each specimen from the tray, inspect it on the fixture, and sort it into the PASS or FAIL bin."
 
@@ -51,6 +51,7 @@ class Stage(Enum):
     INSPECT = auto()
     REGRASP = auto()
     TO_BIN = auto()
+    LOWER = auto()
     DROP = auto()
     NEXT = auto()
     RETRY = auto()
@@ -73,7 +74,9 @@ class SortParams:
     gap_tol: tuple[float, float] = (-0.004, 0.002)   # accepted finger gap - object width
     lift_tol: float = 0.005            # object centre vs TCP after lifting
     place_clear: float = 0.0015        # release height above the seat
-    drop_clear: float = 0.025          # object bottom above the bin rim when dropped
+    drop_clear: float = 0.025          # object bottom above the bin rim when arriving over the bin
+    bin_clearance: float = 0.004       # release gap: object bottom above the bin floor / stack below
+    release_margin: float = 0.006      # gripper opening beyond the object width when releasing in a bin
     inspect_height: float = 0.09       # wrist camera above the fixture seat for the snapshot
     line_speed: float = 0.10
     joint_scale: float = 1.0           # fraction of vmax/amax for joint moves
@@ -157,7 +160,7 @@ def randomize_episode(sim: BurgersSim, rng: np.random.Generator, jitter: dict[st
     for k in ("mount", "coupon"):
         specs = list(rng.permutation(len(by_kind[k])))[: n[k]]
         slots = list(rng.permutation(len(pockets[k])))[: n[k]]
-        for si, pi in zip(specs, slots):
+        for si, pi in zip(specs, slots, strict=True):
             placement[by_kind[k][si].sid] = pockets[k][pi].name
             used.append(by_kind[k][si].sid)
     staging = iter(info.staging)
@@ -244,9 +247,9 @@ class SortExpert:
             self._contacts.setdefault(f"{c.body1}-{c.body2}", f"{stage.name} ({sid})")
 
     def _joint_to(self, pos: np.ndarray, yaw: float, sid: str | None, stage: Stage, attached: str | None = None,
-                  grip: float | None = None) -> float:
+                  grip: float | None = None, exact_yaw: bool = False) -> float:
         try:
-            q, yaw_used = self.sim.kin.topdown_ik(pos, yaw, self.sim.q_cmd)
+            q, yaw_used = self.sim.kin.topdown_ik(pos, yaw, self.sim.q_cmd, symmetric=1 if exact_yaw else 2)
         except IKError as e:
             raise PlanError(f"{stage.name}: {e}") from None
         tr = plan_joint(self.sim.q_cmd, q, scale=self.p.joint_scale)
@@ -366,6 +369,11 @@ class SortExpert:
             # --- TO_FIXTURE / PLACE / RELEASE / RETREAT
             fx = info.fixture
             place = fx.seat + np.array([0, 0, h / 2 + self.p.place_clear])
+            # the specimen may sit a little higher/lower in the fingers than nominal: correct the
+            # height (only) so it lands place_clear above the seat instead of being pushed into it
+            p_obj, _ = self._spec_pose(sid)
+            p_tcp, _ = self.sim.tcp_pose()
+            place[2] -= p_obj[2] - p_tcp[2]
             stage = Stage.TO_FIXTURE
             self.log.append((self.sim.t, sid, stage.name))
             yaw = self._joint_to(place + np.array([0, 0, self.p.approach]), fx.slot_yaw, sid, stage,
@@ -403,13 +411,19 @@ class SortExpert:
             b = info.bins[label]
             spot = b["drops"][self._bin_count[label] % len(b["drops"])]
             self._bin_count[label] += 1
-            drop = spot + np.array([0, 0, b["height"] + self.p.drop_clear + h / 2])
-            _, R_now = self.sim.tcp_pose()
-            yaw_now = float(math.atan2(-R_now[0, 1], R_now[1, 1]))
-            yaw = self._joint_to(drop, yaw_now, sid, stage, attached=f"spec_{sid}")
+            above = spot + np.array([0, 0, b["height"] + self.p.drop_clear + h / 2])
+            # wrist camera (tool +x, 35 mm off-axis) points to the bin centre so it clears the walls
+            d = spot[:2] - b["centre"][:2]
+            yaw = self._joint_to(above, float(math.atan2(d[1], d[0])), sid, stage,
+                                 attached=f"spec_{sid}", exact_yaw=True)
+            # --- LOWER into the bin: lowest collision-free height above the floor / stack
+            stage = Stage.LOWER
+            self.log.append((self.sim.t, sid, stage.name))
+            self._lower_into_bin(sid, above, spot, b, yaw)
             stage = Stage.DROP
             self.log.append((self.sim.t, sid, stage.name))
-            self._grip(0.060, self.p.release_time + 0.1)
+            self._grip(sp.width + self.p.release_margin, self.p.release_time + 0.15)
+            self._line_to(above, yaw, sid, stage)
         except PlanError as e:
             res.failed_stage = str(e).split(":")[0]
             self.log.append((self.sim.t, sid, f"PLAN_ERROR {e}"))
@@ -440,6 +454,47 @@ class SortExpert:
         return EpisodeResult(index, seed, results, [f"{k} @ {v}" for k, v in self._contacts.items()],
                              self._torque.round(4).tolist(), self.sim.t - t0,
                              np.sqrt(self._sq_err / max(1, self._n_err)).round(4).tolist())
+
+    def _release_height(self, sid: str, spot: np.ndarray, b: dict) -> float:
+        """TCP height for a gentle release at a bin drop spot.
+
+        As low as possible, but: the gripper body (25 mm behind the TCP) stays 6 mm above the
+        rim, the fingertips (20.9 mm past the TCP) stay above whatever already lies at the spot,
+        and the specimen's bottom ends ``bin_clearance`` above the floor or that stack.
+        """
+        h = self.sim.info.specimen(sid).height
+        top = float(b["floor"])
+        stacked = False
+        for other in self.sim.info.specimens:
+            if other.sid == sid:
+                continue
+            p, _ = self._spec_pose(other.sid)
+            if np.hypot(*(p[:2] - spot[:2])) < 0.025 and p[2] < b["height"] + 0.05:
+                # highest point of a possibly tilted specimen: z + h/2·|cos θ| + w/2·sin θ
+                cz = abs(self.sim.d.body(f"spec_{other.sid}").xmat[8])
+                hi = p[2] + other.height / 2 * cz + other.width / 2 * np.sqrt(max(0.0, 1 - cz * cz))
+                top = max(top, hi)
+                stacked = True
+        finger_gap = self.p.bin_clearance + (0.002 if stacked else 0.0)
+        return max(b["height"] + 0.006 - 0.025,
+                   top + 0.0209 + finger_gap,
+                   top + h / 2 + self.p.bin_clearance)
+
+    def _lower_into_bin(self, sid: str, above: np.ndarray, spot: np.ndarray, b: dict, yaw: float) -> None:
+        """Lower the held specimen to the lowest collision-free release height (3 mm search steps)."""
+        z = self._release_height(sid, spot, b)
+        while z < above[2] - 1e-3:
+            target = np.array([above[0], above[1], z])
+            try:
+                tr = plan_cartesian_line(self.sim.kin, self.sim.q_cmd, target, topdown_rot(yaw), v=self.p.line_speed)
+            except TrajectoryError:
+                z += 0.003
+                continue
+            if not self.sim.check_path(tr, self._allowed(sid), attached=f"spec_{sid}"):
+                self._run(tr, sid, Stage.LOWER, attached=f"spec_{sid}")
+                return
+            z += 0.003
+        self.log.append((self.sim.t, sid, "LOWER_SKIPPED (no collision-free lower height)"))
 
     def bin_of(self, sid: str) -> str | None:
         """Which bin the specimen is resting in (None if neither)."""

@@ -3,7 +3,7 @@ import mujoco
 import numpy as np
 import pytest
 
-from burgers.kinematics import IKError, Kinematics, rot_angle, topdown_rot
+from burgers.control.kinematics import IKError, Kinematics, rot_angle, topdown_rot
 from burgers.paths import ROBOT_XML
 
 

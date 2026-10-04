@@ -18,6 +18,27 @@ EGL_HINT = ("offscreen rendering failed. Try `MUJOCO_GL=osmesa` (needs `sudo apt
             "or `MUJOCO_GL=glfw` when a display is available.")
 
 
+def make_renderer(model, height: int, width: int):
+    """Offscreen ``mujoco.Renderer``; on a GL backend failure, raise with a hint on how to fix it."""
+    import mujoco
+    try:
+        return mujoco.Renderer(model, height, width)
+    except Exception as e:  # backend-specific error types (EGL, OSMesa, GLFW)
+        raise RuntimeError(f"{EGL_HINT} (MUJOCO_GL={os.environ.get('MUJOCO_GL', 'unset')}: {e})") from e
+
+
+def hard_exit(code: int = 0) -> None:
+    """Exit without interpreter finalisation, after a passive viewer has been closed.
+
+    MuJoCo 3.14's passive viewer segfaults during Python finalisation once it has been closed
+    from code (reproducible with a 6-line ``launch_passive`` script). All work is done at this
+    point, so flush the streams and leave immediately.
+    """
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
+
+
 def _ros_warning() -> None:
     if "/opt/ros" in os.environ.get("PYTHONPATH", ""):
         print("warning: ROS is sourced (/opt/ros on PYTHONPATH). Burgers does not need it; if imports or "
@@ -31,8 +52,12 @@ def headless(backend: str = "egl") -> None:
     _ros_warning()
 
 
-def interactive(require_display: bool = True) -> None:
-    """Prepare a process that opens the MuJoCo viewer window (GLFW)."""
+def interactive(require_display: bool = True, default_sigint: bool = True) -> None:
+    """Prepare a process that opens the MuJoCo viewer window (GLFW).
+
+    ``default_sigint`` makes Ctrl+C terminate the process immediately; front-ends that handle
+    Ctrl+C themselves (the sim console cancels the running command) pass False.
+    """
     gl = os.environ.get("MUJOCO_GL")
     if gl and gl.lower() != "glfw":
         print(f"note: ignoring MUJOCO_GL={gl} for the interactive viewer (it always uses a GLFW window).",
@@ -40,9 +65,10 @@ def interactive(require_display: bool = True) -> None:
         os.environ.pop("MUJOCO_GL")
     # Ctrl+C: terminate immediately. The blocking viewer ignores Python's KeyboardInterrupt, and
     # interrupting a passive-viewer sync mid-frame can crash the GL teardown.
-    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    if default_sigint:
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
     if require_display and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         print("error: no display found (DISPLAY/WAYLAND_DISPLAY unset). The viewer needs a desktop session; "
-              "over SSH use the headless commands instead (e.g. scripts/run_sort.py).", file=sys.stderr)
+              "over SSH use the headless commands instead (e.g. `burgers sim --headless`).", file=sys.stderr)
         sys.exit(2)
     _ros_warning()

@@ -26,8 +26,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from burgers import textures
 from burgers.paths import LAB_XML, ROBOT_XML
+from burgers.world import textures
 
 MM = 1e-3
 G = mujoco.mjtGeom
@@ -47,7 +47,7 @@ SPECIMEN_DIMS: dict[str, dict[str, float]] = {
 POCKET = {
     "mount": dict(seat=16.0, ped_r=8.0, rim_r=23.5, rim_h=8.0, rim_half=40.0),
     "coupon": dict(seat=22.0, ped_r=5.0, rim_r=21.0, rim_h=6.0, rim_half=12.0),
-    "fixture": dict(seat=22.0, ped_r=7.0, rim_r=24.0, rim_h=7.0, rim_half=45.0),
+    "fixture": dict(seat=22.0, ped_r=6.0, rim_r=24.0, rim_h=7.0, rim_half=45.0),
 }
 TRAY_FLOOR = 4.0      # mm, base plate thickness
 CEILING_Z = 1.60      # m, room ceiling (light panels, top-camera mount)
@@ -377,7 +377,7 @@ def _add_bin(b: _Builder, cfg: SceneConfig, label: str, xy, rim_rgba, body_rgba)
         b.box(body, (w + t, t / 2 + 0.3 * MM, 1.5 * MM), (0, sx * (w + t / 2), h + 1.5 * MM), rgba=rim_rgba)
     b.box(body, (w * 0.9, w * 0.34, 0.3 * MM), (0, 0, t + 0.3 * MM), material=f"m_lbl_{label.lower()}",
           quat=list(quat_yaw(math.pi / 2)))
-    q = 0.021      # quadrant drop spots: 2x2 grid fits four Ø30 mounts side by side
+    q = 0.020      # quadrant drop spots: 2x2 grid of Ø30 mounts, with room for the opened fingers
     drops = [np.array([xy[0] + sx * q, xy[1] + sy * q, 0.0]) for sx in (1, -1) for sy in (1, -1)]
     return dict(centre=np.array([xy[0], xy[1], 0.0]), half=w, height=h, floor=t, drops=drops)
 
@@ -406,7 +406,7 @@ def _add_specimens(b: _Builder, cfg: SceneConfig, poses: dict[str, np.ndarray]) 
 
 def _add_room(b: _Builder, cfg: SceneConfig) -> None:
     """Bench, wall, floor, lights; all collision-free except the bench top."""
-    s, world = b.spec, b.spec.worldbody
+    world = b.spec.worldbody
     b.box(world, (0.485, 1.0, 0.015), (-0.065, 0.0, -0.015), rgba=cfg.bench_rgba, collide=True, name="bench_top",
           material="m_bench")
     # edge banding + under-bench cabinets and legs (graphite)
@@ -546,8 +546,8 @@ def _materials(b: _Builder, cfg: SceneConfig) -> None:
     for name, path in tex.items():
         b.texture(f"t_{name}", path)
         b.material(f"m_{name}", texture=f"t_{name}")
-    ft = b.spec.add_texture(name="t_floor", type=mujoco.mjtTexture.mjTEXTURE_2D, builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER,
-                            width=512, height=512)
+    ft = b.spec.add_texture(name="t_floor", type=mujoco.mjtTexture.mjTEXTURE_2D,
+                            builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER, width=512, height=512)
     ft.rgb1, ft.rgb2 = list(cfg.floor_rgb[0]), list(cfg.floor_rgb[1])
     b.material("m_floor", texture="t_floor", texrepeat=[8, 8], texuniform=True, reflectance=0.05)
     b.material("m_bench", rgba=cfg.bench_rgba, reflectance=0.0, specular=0.25, shininess=0.3)

@@ -7,8 +7,8 @@ from burgers.paths import ROOT
 
 SNIPPET = '''
 import numpy as np
+from burgers.control.trajectory import plan_joint
 from burgers.robot import BurgersSim
-from burgers.trajectory import plan_joint
 
 sim = BurgersSim()                    # lab scene: arm, tray, fixture, bins, specimens
 sim.reset("home")                     # start at the home keyframe

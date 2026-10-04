@@ -72,7 +72,7 @@ class Kinematics:
     p: ArmParams
 
     @classmethod
-    def default(cls) -> "Kinematics":
+    def default(cls) -> Kinematics:
         """Kinematics with the design parameters from the yaml."""
         return cls(load_params())
 

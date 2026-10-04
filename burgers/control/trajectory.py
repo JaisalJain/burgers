@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from burgers.kinematics import IKError, Kinematics
+from burgers.control.kinematics import IKError, Kinematics
 from burgers.params import load_params
 
 DT = 0.002
@@ -48,7 +48,7 @@ class Trajectory:
         return lerp(self.q), lerp(self.qd), lerp(self.qdd)
 
     @staticmethod
-    def hold(q: np.ndarray, duration: float, dt: float = DT) -> "Trajectory":
+    def hold(q: np.ndarray, duration: float, dt: float = DT) -> Trajectory:
         """Stationary trajectory at ``q``."""
         n = max(2, int(round(duration / dt)) + 1)
         t = np.linspace(0.0, duration, n)
@@ -56,7 +56,7 @@ class Trajectory:
         return Trajectory(t, np.tile(np.asarray(q, float), (n, 1)), z, z.copy())
 
     @staticmethod
-    def concat(parts: list["Trajectory"]) -> "Trajectory":
+    def concat(parts: list[Trajectory]) -> Trajectory:
         """Concatenate trajectories in time (each part starts where the previous ended)."""
         ts, qs, qds, qdds = [], [], [], []
         t0 = 0.0
@@ -111,7 +111,7 @@ def plan_joint(q0: np.ndarray, q1: np.ndarray, vmax: np.ndarray | None = None, a
 def plan_waypoints(qs: list[np.ndarray], scale: float = 1.0, dwell: float = 0.0, dt: float = DT) -> Trajectory:
     """Chain synchronised joint moves through the waypoints, optionally dwelling at each."""
     parts = []
-    for a, b in zip(qs[:-1], qs[1:]):
+    for a, b in zip(qs[:-1], qs[1:], strict=True):
         parts.append(plan_joint(a, b, scale=scale, dt=dt))
         if dwell > 0:
             parts.append(Trajectory.hold(b, dwell, dt))

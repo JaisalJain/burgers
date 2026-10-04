@@ -1,7 +1,7 @@
-"""Build sim/burgers.xml from the Fusion export (arm6/description/urdf/arm6_mujoco.xml).
+"""Build ``sim/burgers.xml`` from the Fusion export (``arm6/description/urdf/arm6_mujoco.xml``).
 
-The export stays untouched (it is regenerated from CAD). This script applies the
-simulation-side model so it can be re-run after every re-export:
+The export stays untouched (it is regenerated from CAD). This module applies the
+simulation-side model so it can be re-run after every re-export (``burgers build``):
 
 Servo model
   * actuator stiffness kp   : stall torque reached at KP_ERR_DEG of position error
@@ -30,11 +30,10 @@ Mass allowance
   * EXTRA_MASS_G (screws, heat-set inserts, cables) is spread over the moving links by
     scaling each link's mass and inertia by the same factor. kv is computed afterwards.
 
-Usage:  python tools/make_sim_model.py [--out PATH] [--extra-mass-g 60] [--recompute]
+Entry point: :func:`build_robot_model`.
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import math
@@ -44,11 +43,12 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-SRC = ROOT / "arm6/description/urdf/arm6_mujoco.xml"
-MESHES = ROOT / "arm6/description/meshes"
-DST = ROOT / "sim/burgers.xml"
-HULL_DIR = ROOT / "sim/assets/collision"
+from burgers.paths import ASSETS_DIR, EXPORT_MJCF, MESH_DIR, ROBOT_XML, ROOT
+
+SRC = EXPORT_MJCF
+MESHES = MESH_DIR
+DST = ROBOT_XML
+HULL_DIR = ASSETS_DIR / "collision"
 
 KP_ERR_DEG = 5.0
 ZETA = 0.9
@@ -159,7 +159,7 @@ def build_tree(out: pathlib.Path, extra_mass_g: float, recompute: bool) -> ET.El
             me.set("file", f"{mesh_rel}/{f}")
     hull_rel = os.path.relpath(HULL_DIR, ROOT).replace(os.sep, "/")
     hulls = collision_hulls(recompute)
-    for ln, files in hulls.items():
+    for files in hulls.values():
         for f in files:
             asset.append(ET.Element("mesh", name=f[:-4], file=f"{hull_rel}/{f}", scale="0.001 0.001 0.001"))
 
@@ -251,8 +251,12 @@ def worst_case_inertia(path: pathlib.Path, names: list[str]) -> np.ndarray:
     return imax
 
 
-def main(out: pathlib.Path = DST, extra_mass_g: float = EXTRA_MASS_G, recompute: bool = False) -> pathlib.Path:
-    """Generate the sim model at ``out``; returns the path."""
+def build_robot_model(out: pathlib.Path = DST, extra_mass_g: float = EXTRA_MASS_G, recompute: bool = False,
+                      verbose: bool = True) -> pathlib.Path:
+    """Generate the sim model at ``out`` (default ``sim/burgers.xml``); returns the path.
+
+    Deterministic: re-running on an unchanged export reproduces the file byte for byte.
+    """
     out = pathlib.Path(out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     tree = build_tree(out, extra_mass_g, recompute)
@@ -270,16 +274,7 @@ def main(out: pathlib.Path = DST, extra_mass_g: float = EXTRA_MASS_G, recompute:
             kv = max(0.0, 2 * ZETA * math.sqrt(kp * imax[names.index(jn)]) - stall / w0)
             a.set("kv", f"{kv:.3f}")
     tree.write(out, encoding="unicode")
-    print("wrote", out)
-    for i, n in enumerate(names):
-        print(f"  {n}: worst-case inertia {imax[i]:.4f} kg*m^2")
+    if verbose:
+        print(f"wrote {out}  (worst-case joint inertia: "
+              + ", ".join(f"{n} {imax[i]:.4f}" for i, n in enumerate(names)) + " kg*m^2)")
     return out
-
-
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=pathlib.Path, default=DST)
-    ap.add_argument("--extra-mass-g", type=float, default=EXTRA_MASS_G)
-    ap.add_argument("--recompute", action="store_true", help="force CoACD re-decomposition")
-    args = ap.parse_args()
-    main(args.out, args.extra_mass_g, args.recompute)

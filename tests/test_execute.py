@@ -3,8 +3,8 @@ the collision-aware path check rejects colliding paths."""
 import numpy as np
 import pytest
 
+from burgers.control.trajectory import plan_joint, plan_waypoints
 from burgers.robot import BurgersSim
-from burgers.trajectory import plan_joint, plan_waypoints
 
 
 @pytest.fixture(scope="module")

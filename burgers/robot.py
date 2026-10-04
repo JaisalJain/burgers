@@ -16,30 +16,21 @@ still passes through the actuator's force limit (stall torque).
 """
 from __future__ import annotations
 
-import os
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Callable, Iterable
 
 import mujoco
 import numpy as np
 
-from burgers.collision_check import ROBOT_BODIES
-from burgers.kinematics import Kinematics
-from burgers.scene import SceneConfig, SceneInfo, build_model
-from burgers.trajectory import Trajectory
+from burgers.control.kinematics import Kinematics
+from burgers.control.trajectory import Trajectory
+from burgers.model.collision import ROBOT_BODIES
+from burgers.runtime import make_renderer
+from burgers.world.scene import SceneConfig, SceneInfo, build_model
 
 ARM_JOINTS = ("j1", "j2", "j3", "j4", "j5", "j6")
 PAD_CLOSED_GAP = 0.0004      # m, pad-to-pad gap at finger q = 0
 FINGERS = ("finger_l", "finger_r")
-
-
-def make_renderer(model: mujoco.MjModel, height: int, width: int) -> mujoco.Renderer:
-    """Offscreen renderer; on a GL backend failure, raise with a hint on how to fix it."""
-    try:
-        return mujoco.Renderer(model, height, width)
-    except Exception as e:  # backend-specific error types (EGL, OSMesa, GLFW)
-        from burgers.runtime import EGL_HINT
-        raise RuntimeError(f"{EGL_HINT} (MUJOCO_GL={os.environ.get('MUJOCO_GL', 'unset')}: {e})") from e
 
 
 @dataclass
@@ -183,7 +174,7 @@ class BurgersSim:
         """Advance the physics by ``n`` steps."""
         mujoco.mj_step(self.m, self.d, nstep=n)
 
-    def settle(self, duration: float, on_step: Callable[["BurgersSim"], None] | None = None) -> None:
+    def settle(self, duration: float, on_step: Callable[[BurgersSim], None] | None = None) -> None:
         """Hold the current commands for ``duration`` seconds."""
         for _ in range(int(round(duration / self.m.opt.timestep))):
             self.step()
@@ -236,7 +227,7 @@ class BurgersSim:
     # ------------------------------------------------------------------ execution
     def execute(self, traj: Trajectory, grip_width: float | None = None,
                 allowed: set[tuple[str, str]] | None = None,
-                on_step: Callable[["BurgersSim"], None] | None = None,
+                on_step: Callable[[BurgersSim], None] | None = None,
                 abort_on_contact: bool = False, settle: float = 0.0) -> ExecReport:
         """Track ``traj`` (feedforward position servo), then optionally hold for ``settle`` s.
 

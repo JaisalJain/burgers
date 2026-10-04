@@ -50,7 +50,7 @@ def _centered_text(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], te
         size -= 2
     heights = [draw.textbbox((0, 0), ln, font=f)[3] for ln in lines]
     y = box[1] + (box[3] - box[1] - sum(heights) - 6 * (len(lines) - 1)) // 2
-    for ln, h in zip(lines, heights):
+    for ln, h in zip(lines, heights, strict=True):
         w = draw.textlength(ln, font=f)
         draw.text((box[0] + (box[2] - box[0] - w) / 2, y), ln, font=f, fill=fill)
         y += h + 6
@@ -108,7 +108,7 @@ def pegboard(name: str = "pegboard") -> Path:
 
 
 def make_all() -> dict[str, Path]:
-    """Generate every texture used by :mod:`burgers.scene`; returns name -> path."""
+    """Generate every texture used by :mod:`burgers.world.scene`; returns name -> path."""
     return {
         "lbl_pass": label("lbl_pass", "PASS", (22, 140, 60), border=(255, 255, 255)),
         "lbl_fail": label("lbl_fail", "FAIL", (200, 40, 40), border=(255, 255, 255)),
@@ -119,5 +119,6 @@ def make_all() -> dict[str, Path]:
         "sign_robot": warning_sign("sign_robot", "CAUTION\nROBOT ARM\nIN MOTION"),
         "sign_eyes": mandatory_sign("sign_eyes", "EYE\nPROTECTION\nREQUIRED"),
         "pegboard": pegboard(),
-        "cabinet_lbl": label("cabinet_lbl", "MOUNTS  A-F", (237, 237, 234), fg=(46, 49, 53), size=(512, 128), font_px=72),
+        "cabinet_lbl": label("cabinet_lbl", "MOUNTS  A-F", (237, 237, 234), fg=(46, 49, 53),
+                             size=(512, 128), font_px=72),
     }

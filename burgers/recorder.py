@@ -59,7 +59,7 @@ class EpisodeRecorder:
     images: dict[str, list[np.ndarray]] = field(default_factory=dict)
     video: list[np.ndarray] = field(default_factory=list)
 
-    def start(self, sim: "BurgersSim", task: str, episode_index: int) -> None:
+    def start(self, sim: BurgersSim, task: str, episode_index: int) -> None:
         """Begin a new episode (clears buffers)."""
         self._t0 = sim.t
         self._next = sim.t
@@ -67,7 +67,7 @@ class EpisodeRecorder:
         self.state, self.action, self.stamps, self.video = [], [], [], []
         self.images = {k: [] for k in CAMERAS}
 
-    def __call__(self, sim: "BurgersSim") -> None:
+    def __call__(self, sim: BurgersSim) -> None:
         """Physics-step hook: record a sample when the next 1/fps tick is reached."""
         if not self.enabled or sim.t + 1e-9 < self._next:
             return

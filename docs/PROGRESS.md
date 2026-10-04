@@ -117,18 +117,45 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
 
 ---
 
-## M2: kinematics and motion (in progress; session stopped at the usage limit)
-**Done:**
-- `burgers/kinematics.py`: closed-form FK, `ik_all` (8 branches plus ±2π roll variants, limit-filtered, elbow-up first), `ik` (nearest to q_ref, wrap-aware), wrist-singularity handling, `IKError`, `ik_dls` (DLS fallback), `topdown_ik`.
-- `tests/test_kinematics.py` passes: 2000 random poses against MuJoCo `tcp`, error 2e-13 m / 3e-6° (gate ≤ 0.1 mm / 0.05°). The round trip recovers the original q on every branch.
+## M2: kinematics and motion ✅
+**Built:**
+- **`burgers/kinematics.py`**
+  - closed-form FK
+  - `ik_all`: shoulder × elbow × wrist-flip branches, plus ±2π variants of j1/j4/j6, filtered by limits, elbow-up first
+  - `ik`: nearest to q_ref (weighted, wrap-aware)
+  - wrist singularity: q5 ≈ 0 keeps q4 = q_ref[3]
+  - `IKError` for unreachable targets
+  - `ik_dls`: damped-least-squares fallback; `solve` = analytic, then DLS
+  - `topdown_ik`: tries both gripper symmetries
+- **`burgers/trajectory.py`**
+  - synchronised trapezoid: one normalised profile; the blend fraction and T are minimised so every joint stays within its vmax/amax
+  - chained waypoints
+  - Cartesian line: trapezoidal arc length plus orientation slerp, IK at 100 Hz seeded by the previous sample, a continuity check (|Δq| ≤ 1.5·vmax·dt, no branch jump), then a clamped cubic spline at 500 Hz, retimed until within the limits
+- **`burgers/robot.py` `BurgersSim`**
+  - reset, step, settle, `set_q_target`
+  - gripper open/close/width (pad gap = 2·q_finger + 0.4 mm)
+  - q, qd, torques (`qfrc_actuator`, which includes the routed gravcomp), TCP pose
+  - classified contacts, camera rendering
+  - `execute()`: tracking/torque report and unexpected-contact log
+  - `check_path()`: kinematic sweep at 50 Hz on a scratch MjData, fingers at the commanded width, optional held specimen attached rigidly to the TCP
 
-**Resume here (plan in `~/.claude/plans/read-docs-prompt-phase3-md-and-execute-golden-muffin.md`):**
-1. `burgers/trajectory.py`:
-   - synchronised trapezoid within vmax/amax
-   - Cartesian line via IK at 100 Hz with continuity checks
-2. `burgers/robot.py` `BurgersSim`:
-   - `execute()` with feedforward `ctrl = q_ref + ((damping + kv)·qd_ref + M_ii·qdd_ref)/kp`. Without it, the pure P servo lags about 9° at 2 rad/s.
-   - tracking/torque report, `check_path()`
-3. M2 gate tests: 10-waypoint path at full limits, ≤ 1° RMS, ≤ 90 % stall.
-4. M3: the sort expert, `run_sort.py`, the recorder, 50-episode gate.
-5. Final report.
+**Gate:**
+
+| Check | Result |
+|---|---|
+| FK vs MuJoCo `tcp` (2000 random in-limit q) | max 2e-13 m / 3e-6° (gate ≤ 0.1 mm / 0.05°) |
+| IK(FK(q)) round trip | every branch reproduces the pose; the original q is always among the solutions |
+| Singularity / unreachable / DLS | handled (tests) |
+| 10-waypoint path at full limits (13.5 s; every joint at 0.84–1.0 × vmax) | RMS tracking **0.013–0.045°**, max 0.14° (gate ≤ 1° RMS) |
+| Torque on that path | max \|τ\|/stall J1 0.48, J2 0.57, J3 0.38, J4 0.75, J5 0.64, J6 0.72 (gate ≤ 0.90) |
+| Cartesian line | ≤ 0.5 mm deviation from straight; within the vmax/amax limits |
+| Path check | rejects robot–robot (CAD-colliding pose) and robot–tray paths |
+| tests | 26 passed in total |
+
+**Decisions:**
+- **Velocity/inertia feedforward in `execute()`:** `ctrl = q_ref + ((damping + kv)·qd_ref + (M·qdd_ref)_i + friction)/kp`.
+  - The sim servo is a P controller on the back-EMF torque-speed line. Without feedforward, the same path tracks at 1.4–5.6° RMS (9.5° max) and fails the 1° gate.
+  - The required torque still goes through the stall-torque clamp, so this is no free lunch.
+  - Hardware check: the STS servos have no velocity-feedforward input, so on the real arm the trajectory streamer must send lead-compensated targets the same way, or tolerate the lag.
+- **Trapezoid rather than quintic profiles:** time-optimal under the vmax/amax limits. The acceleration steps are absorbed by the servo damping, as tracking ≤ 0.05° shows.
+

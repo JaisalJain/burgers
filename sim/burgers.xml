@@ -284,7 +284,7 @@
                   <geom name="link6_col15" type="mesh" mesh="link6_h15" pos="0 0 -0.46" group="3" contype="1" conaffinity="1" rgba="0.8 0.3 0.3 0.4" />
                   <body name="finger_l" pos="0 0 0.06" gravcomp="1">
                     <inertial pos="-0.000593 -3e-06 -0.007216" quat="0.986763 -0.149731 0.0205226 -0.0588106" mass="0.00716352" diaginertia="2.35773e-06 2.18608e-06 5.56251e-07" />
-                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 1 0" damping="2" armature="0.01" />
+                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 1 0" damping="200" armature="0.01" />
                     <geom name="finger_l_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_l_shell" />
                     <geom name="finger_l_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_l_accent" />
                     <geom name="finger_l_plate" type="box" pos="0 0.0037 -0.00355" size="0.01 0.0015 0.02445" group="3" contype="1" conaffinity="1" rgba="0.2 0.4 0.9 0.4" />
@@ -292,7 +292,7 @@
                   </body>
                   <body name="finger_r" pos="0 0 0.06" gravcomp="1">
                     <inertial pos="0.001134 -0.003218 -0.017647" quat="0.99924 0.0236551 -0.0272707 0.0146805" mass="0.00924222" diaginertia="6.14806e-06 5.48875e-06 1.05616e-06" />
-                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 -1 0" damping="2" armature="0.01" />
+                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 -1 0" damping="200" armature="0.01" />
                     <geom name="finger_r_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_r_shell" />
                     <geom name="finger_r_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_r_accent" />
                     <geom name="finger_r_plate" type="box" pos="0 -0.0037 -0.00355" size="0.01 0.0015 0.02445" group="3" contype="1" conaffinity="1" rgba="0.2 0.4 0.9 0.4" />
@@ -309,7 +309,7 @@
     </body>
   </worldbody>
   <equality>
-    <joint joint1="finger_r" joint2="finger_l" />
+    <joint joint1="finger_r" joint2="finger_l" solref="0.004 1" solimp="0.99 0.999 0.0005" />
   </equality>
   <contact>
     <exclude body1="base_link" body2="link1" />

@@ -16,7 +16,8 @@ Servo model
                               (actuatorgravcomp), which mimics the servo's internal
                               integral action: no droop, but it still counts against
                               the torque limit
-  * gripper force limited to GRIP_FORCE (servo torque-limit register), with damping
+  * gripper force limited to GRIP_FORCE (servo torque-limit register); finger damping sets a
+    realistic closing speed and a stiff equality couples the fingers like the real rack
 
 Collision model
   * each link's ``<link>_col.stl`` is convex-decomposed with CoACD (<= 16 hulls, threshold
@@ -62,6 +63,12 @@ SERVO = {
 }
 GRIP_FORCE = 20.0     # N, torque-limited (needs 5.9 N per finger)
 GRIP_KP, GRIP_KV = 2000.0, 40.0
+# Finger damping (both fingers): with the 20 N force limit the free closing speed is about
+# 20 / (GRIP_KV + 2 * FINGER_DAMPING) = 45 mm/s per finger, close to the STS3215's no-load rack
+# speed (4.72 rad/s x 10 mm pitch radius = 47 mm/s); at stall the full 20 N squeezes the part.
+FINGER_DAMPING = 200.0
+# The rack-and-pinion couples the fingers rigidly: stiff finger_r = finger_l equality.
+FINGER_EQ = dict(solref="0.004 1", solimp="0.99 0.999 0.0005")
 
 EXTRA_MASS_G = 60.0   # unmodelled screws / inserts / cables, spread over the moving links
 MOVING = ("link1", "link2", "link3", "link4", "link5", "link6", "finger_l", "finger_r")
@@ -166,8 +173,12 @@ def build_tree(out: pathlib.Path, extra_mass_g: float, recompute: bool) -> ET.El
             j.set("frictionloss", f"{fl}")
             j.set("actuatorgravcomp", "true")
         elif n in ("finger_l", "finger_r"):
-            j.set("damping", "2")
+            j.set("damping", f"{FINGER_DAMPING:g}")
             j.set("armature", "0.01")
+    for eq in m.find("equality"):
+        if {eq.get("joint1"), eq.get("joint2")} == {"finger_l", "finger_r"}:
+            for k, v in FINGER_EQ.items():
+                eq.set(k, v)
 
     # moving-link total mass (before allowance) for proportional scaling
     total = sum(float(b.find("inertial").get("mass")) for b in m.iter("body") if b.get("name") in MOVING)

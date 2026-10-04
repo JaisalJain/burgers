@@ -114,3 +114,21 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
 - **Decor is collision-free.** The wall, bench and decor are visual only, except the bench top, which collides.
 
 **Open issues:** none blocking. The CoACD FPs are acceptable, since they err conservative.
+
+---
+
+## M2: kinematics and motion (in progress; session stopped at the usage limit)
+**Done:**
+- `burgers/kinematics.py`: closed-form FK, `ik_all` (8 branches plus ±2π roll variants, limit-filtered, elbow-up first), `ik` (nearest to q_ref, wrap-aware), wrist-singularity handling, `IKError`, `ik_dls` (DLS fallback), `topdown_ik`.
+- `tests/test_kinematics.py` passes: 2000 random poses against MuJoCo `tcp`, error 2e-13 m / 3e-6° (gate ≤ 0.1 mm / 0.05°). The round trip recovers the original q on every branch.
+
+**Resume here (plan in `~/.claude/plans/read-docs-prompt-phase3-md-and-execute-golden-muffin.md`):**
+1. `burgers/trajectory.py`:
+   - synchronised trapezoid within vmax/amax
+   - Cartesian line via IK at 100 Hz with continuity checks
+2. `burgers/robot.py` `BurgersSim`:
+   - `execute()` with feedforward `ctrl = q_ref + ((damping + kv)·qd_ref + M_ii·qdd_ref)/kp`. Without it, the pure P servo lags about 9° at 2 rad/s.
+   - tracking/torque report, `check_path()`
+3. M2 gate tests: 10-waypoint path at full limits, ≤ 1° RMS, ≤ 90 % stall.
+4. M3: the sort expert, `run_sort.py`, the recorder, 50-episode gate.
+5. Final report.

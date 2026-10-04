@@ -219,3 +219,15 @@ _Started 2026-10-04. This is the resume point: what was built, gate numbers, dec
 The relief and pedestal clearances (1–3.6 mm) are sized for the pose jitter. Open-loop error of ±2–3 mm on the real arm is therefore marginal, so Phase 4 needs a wrist-camera correction (target ≤ 1 mm) before grasping.
 
 An in-hand offset compensation at PLACE was tried and reverted: it moved the fingers sideways into the fixture relief, and σ = 2 mm results fell to 87.6 %.
+
+---
+
+## Final ✅
+- Added `docs/phase3_report.md`: what was built, gate tables M0–M3, decisions, sim-to-real risks and the Phase 4 plan.
+- Updated `README.md` (quick start, demo GIF) and `CLAUDE.md` (status, commands, key APIs).
+- Regenerated the demo GIF from the final code (`outputs/demo_run/`: 3 episodes, 22/22 sorted, mp4s and npz demos).
+- **Open items for Phase 4:**
+  - wrist-camera pose correction (needed for real-arm open-loop error)
+  - hardware identification of servo kp, armature and friction
+  - camera calibration
+  - LeRobot conversion

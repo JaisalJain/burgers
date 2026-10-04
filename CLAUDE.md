@@ -1,6 +1,8 @@
 # Burgers — notes for Claude Code sessions
 
-**Burgers** is a 6-DOF, 3D-printed, AI-assisted desktop arm. It picks light objects (≤ 200 g) within about 30 cm. The target use is **materials-lab sample handling**: moving metallographic mounts and steel coupons between a tray, an inspection fixture and PASS/FAIL bins. The current phase builds the sim, kinematics, motion and a scripted expert. Phase 4 trains a policy (LeRobot, ACT or diffusion) from demos.
+**Burgers** is a 6-DOF, 3D-printed, AI-assisted desktop arm. It picks light objects (≤ 200 g) within about 30 cm. The target use is **materials-lab sample handling**: moving metallographic mounts and steel coupons between a tray, an inspection fixture and PASS/FAIL bins.
+- **Phase 3 (done):** the sim, collision model, kinematics, motion and a scripted sorting expert with a demo recorder. See `docs/phase3_report.md`.
+- **Phase 4 (next):** domain randomisation, wrist-camera pose correction, a LeRobot dataset, ACT or diffusion policy.
 
 ## Repo layout
 | Path | What |
@@ -22,8 +24,10 @@ export MUJOCO_GL=egl               # offscreen rendering (RTX 5060)
 python tools/make_sim_model.py     # regenerate sim/burgers.xml (idempotent; hulls cached)
 python scripts/build_scene.py      # regenerate sim/lab.xml
 python scripts/view_scene.py       # viewer on the lab scene
-python scripts/run_sort.py --episodes 5 --video
-python -m pytest                   # all gates
+python scripts/run_sort.py --episodes 50 --workers 10      # M3 gate metrics -> outputs/sort_summary.json
+python scripts/run_sort.py --episodes 3 --video --record   # mp4s + LeRobot-style demos (~220 MB/episode)
+python scripts/validate_collision.py                       # self-collision confusion matrix
+python -m pytest                   # all gates (28 tests, ~30 s)
 ```
 ROS Jazzy is on `PYTHONPATH` through the shell profile. Its pytest plugins are disabled in `pyproject.toml`.
 
@@ -38,7 +42,8 @@ The pipeline is CAD → Fusion export `arm6/description/urdf/arm6_mujoco.xml` �
 - d1 = 0.110, a2 = 0.160, a3 = 0.150, d6 = 0.100 m. The wrist is spherical.
 - The `tcp` body is mid finger-pad. Fingers slide along ±Y of link6.
 - The fingertip extends 20.9 mm past the TCP.
-- MuJoCo cameras look along their local −Z.
+- MuJoCo cameras look along their local −Z. `wrist_cam` is on link6 at (35, 0, 42) mm; image up = link6 −Y.
+- **Sim-side model choices:** finger damping 200 N·s/m plus a stiff finger equality (rigid rack, about 45 mm/s closing). Feedforward in `BurgersSim.execute` (the servo lags without it). Gripper width = pad gap = 2·q_finger + 0.4 mm.
 
 ## Named poses (deg)
 - home = [0, 15, 80, 0, 85, 0]: TCP at (190.8, 0, 151.5) mm, pointing down
@@ -51,6 +56,15 @@ See `docs/design_params.yaml`.
 - **Trajectory limits:** vmax [2, 2, 2, 3, 3, 3] rad/s, amax [5, 5, 5, 10, 10, 10] rad/s².
 - **Stall torque:** J1, J4–J6 2.94; J2 8.82; J3 4.90 N·m.
 - **Top-down pick band:** radius 120–307.5 mm. Payload 200 g at ≤ 300 mm. Gripper force 20 N in sim.
+
+## Key APIs
+- `BurgersSim()` builds the lab scene. Its methods:
+  - `reset(key)`, `execute(traj, grip_width, allowed, on_step)`, `check_path(traj, allowed, grip_width, attached)`
+  - `gripper_set(w)`, `render(cam)`, `contacts()`
+- `Kinematics.default()`: `fk`, `ik`, `ik_all`, `topdown_ik(pos, yaw)`, `ik_dls`.
+- `plan_joint` / `plan_waypoints` / `plan_cartesian_line` in `burgers.trajectory`.
+- `randomize_episode` plus `SortExpert(sim, SortParams(...)).run_episode(setup)` in `burgers.tasks.sort_specimens`.
+- `EpisodeRecorder` in `burgers.recorder`; schema in `docs/dataset_schema.md`.
 
 ## Commit rules
 - Use conventional commits (`feat(sim): ...`), one or more per milestone, and push after each.

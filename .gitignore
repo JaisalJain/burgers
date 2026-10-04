@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+MUJOCO_LOG.TXT
+outputs/
+*.egg-info/
+.pytest_cache/
+# working notes / prompts that are not part of the project record
+docs/PROMPT_*.md
+docs/04-phase3-progress.md

@@ -1,0 +1,120 @@
+<mujoco model="burgers">
+  <compiler angle="radian" meshdir="../arm6/description/meshes/" />
+  <option timestep="0.002" integrator="implicitfast" />
+  <asset>
+    <mesh name="base_link_shell" content_type="model/stl" file="base_link_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="base_link_joint" content_type="model/stl" file="base_link_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="base_link_accent" content_type="model/stl" file="base_link_accent.stl" scale="0.001 0.001 0.001" />
+    <mesh name="base_link_col" content_type="model/stl" file="base_link_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link1_shell" content_type="model/stl" file="link1_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link1_joint" content_type="model/stl" file="link1_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link1_accent" content_type="model/stl" file="link1_accent.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link1_col" content_type="model/stl" file="link1_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link2_shell" content_type="model/stl" file="link2_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link2_joint" content_type="model/stl" file="link2_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link2_col" content_type="model/stl" file="link2_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link3_shell" content_type="model/stl" file="link3_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link3_joint" content_type="model/stl" file="link3_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link3_col" content_type="model/stl" file="link3_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link4_shell" content_type="model/stl" file="link4_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link4_joint" content_type="model/stl" file="link4_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link4_col" content_type="model/stl" file="link4_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link5_shell" content_type="model/stl" file="link5_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link5_joint" content_type="model/stl" file="link5_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link5_col" content_type="model/stl" file="link5_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link6_joint" content_type="model/stl" file="link6_joint.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link6_col" content_type="model/stl" file="link6_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_l_shell" content_type="model/stl" file="finger_l_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_l_accent" content_type="model/stl" file="finger_l_accent.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_l_col" content_type="model/stl" file="finger_l_col.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_r_shell" content_type="model/stl" file="finger_r_shell.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_r_accent" content_type="model/stl" file="finger_r_accent.stl" scale="0.001 0.001 0.001" />
+    <mesh name="finger_r_col" content_type="model/stl" file="finger_r_col.stl" scale="0.001 0.001 0.001" />
+  </asset>
+  <worldbody>
+    <body name="base_link" gravcomp="1">
+      <inertial pos="-0.00194 0 0.031898" quat="0.000384205 0.722468 -0.000389723 0.691405" mass="0.28851" diaginertia="0.000708506 0.00051227 0.000487634" />
+      <geom name="base_link_shell" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="base_link_shell" />
+      <geom name="base_link_joint" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="base_link_joint" />
+      <geom name="base_link_accent" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="base_link_accent" />
+      <geom name="base_link_col" quat="1 0 0 0" type="mesh" mesh="base_link_col" group="3" contype="1" conaffinity="1" />
+      <body name="link1" pos="0 0 0.06" gravcomp="1">
+        <inertial pos="-0.009829 -0.028259 0.022338" quat="0.635846 0.681958 0.137354 -0.334317" mass="0.22932" diaginertia="0.000276043 0.000266902 0.000123975" />
+        <joint name="j1" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" damping="0.623" armature="0.02" frictionloss="0.05" actuatorgravcomp="true" />
+        <geom name="link1_shell" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link1_shell" />
+        <geom name="link1_joint" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link1_joint" />
+        <geom name="link1_accent" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="link1_accent" />
+        <geom name="link1_col" pos="0 0 -0.06" quat="1 0 0 0" type="mesh" mesh="link1_col" group="3" contype="1" conaffinity="1" />
+        <body name="link2" pos="0 0 0.05" gravcomp="1">
+          <inertial pos="-7.4e-05 -0.004866 0.080161" quat="0.999232 -0.0390947 4.79281e-05 0.00269265" mass="0.21822" diaginertia="0.0010397 0.0010286 6.23598e-05" />
+          <joint name="j2" range="-1.7453 1.7453" actuatorfrcrange="-8.82 8.82" axis="0 1 0" damping="2.239" armature="0.08" frictionloss="0.1" actuatorgravcomp="true" />
+          <geom name="link2_shell" pos="0 0 -0.11" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link2_shell" />
+          <geom name="link2_joint" pos="0 0 -0.11" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link2_joint" />
+          <geom name="link2_col" pos="0 0 -0.11" type="mesh" mesh="link2_col" group="3" contype="1" conaffinity="1" />
+          <body name="link3" pos="0 0 0.16" gravcomp="1">
+            <inertial pos="-0.009047 -0.00079 0.039225" quat="0.990708 -0.0105434 -0.135446 -0.00639618" mass="0.10697" diaginertia="0.000102439 9.60419e-05 4.42281e-05" />
+            <joint name="j3" range="-1.9199 2.3562" actuatorfrcrange="-4.9 4.9" axis="0 1 0" damping="0.623" armature="0.02" frictionloss="0.05" actuatorgravcomp="true" />
+            <geom name="link3_shell" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link3_shell" />
+            <geom name="link3_joint" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link3_joint" />
+            <geom name="link3_col" pos="0 0 -0.27" quat="1 0 0 0" type="mesh" mesh="link3_col" group="3" contype="1" conaffinity="1" />
+            <body name="link4" pos="0 0 0.075" gravcomp="1">
+              <inertial pos="-4e-06 -0.024817 0.048198" quat="0.962071 0.2728 -3.07935e-05 7.87088e-05" mass="0.11512" diaginertia="0.00013538 0.000109859 4.34976e-05" />
+              <joint name="j4" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" damping="0.623" armature="0.02" frictionloss="0.03" actuatorgravcomp="true" />
+              <geom name="link4_shell" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link4_shell" />
+              <geom name="link4_joint" pos="0 0 -0.345" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link4_joint" />
+              <geom name="link4_col" pos="0 0 -0.345" quat="1 0 0 0" type="mesh" mesh="link4_col" group="3" contype="1" conaffinity="1" />
+              <body name="link5" pos="0 0 0.075" gravcomp="1">
+                <inertial pos="-0.01115 -0.001491 0.01741" quat="0.499372 0.485476 0.693628 0.183904" mass="0.08372" diaginertia="2.8583e-05 2.53182e-05 1.79497e-05" />
+                <joint name="j5" range="-1.9199 1.9199" actuatorfrcrange="-2.94 2.94" axis="0 1 0" damping="0.623" armature="0.02" frictionloss="0.03" actuatorgravcomp="true" />
+                <geom name="link5_shell" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="link5_shell" />
+                <geom name="link5_joint" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link5_joint" />
+                <geom name="link5_col" pos="0 0 -0.42" quat="1 0 0 0" type="mesh" mesh="link5_col" group="3" contype="1" conaffinity="1" />
+                <body name="link6" pos="0 0 0.04" gravcomp="1">
+                  <inertial pos="-0.008369 -0.007635 0.016703" quat="-0.0983623 0.65215 0.162805 0.733839" mass="0.14035" diaginertia="0.000123293 0.000103936 5.80511e-05" />
+                  <joint name="j6" range="-2.9671 2.9671" actuatorfrcrange="-2.94 2.94" damping="0.623" armature="0.02" frictionloss="0.02" actuatorgravcomp="true" />
+                  <geom name="link6_joint" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1804 0.1922 0.2078 1" density="0" mesh="link6_joint" />
+                  <geom name="link6_col" pos="0 0 -0.46" quat="1 0 0 0" type="mesh" mesh="link6_col" group="3" contype="1" conaffinity="1" />
+                  <body name="finger_l" pos="0 0 0.06" gravcomp="1">
+                    <inertial pos="-0.000593 -3e-06 -0.007216" quat="0.986763 -0.149731 0.0205226 -0.0588106" mass="0.00672" diaginertia="2.21175e-06 2.05073e-06 5.21811e-07" />
+                    <joint name="finger_l" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 1 0" damping="2" armature="0.01" />
+                    <geom name="finger_l_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_l_shell" />
+                    <geom name="finger_l_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_l_accent" />
+                    <geom name="finger_l_col" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" mesh="finger_l_col" group="3" contype="1" conaffinity="1" />
+                  </body>
+                  <body name="finger_r" pos="0 0 0.06" gravcomp="1">
+                    <inertial pos="0.001134 -0.003218 -0.017647" quat="0.99924 0.0236551 -0.0272707 0.0146805" mass="0.00867" diaginertia="5.76741e-06 5.14892e-06 9.90767e-07" />
+                    <joint name="finger_r" type="slide" range="0 0.03" actuatorfrcrange="-147 147" axis="0 -1 0" damping="2" armature="0.01" />
+                    <geom name="finger_r_shell" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.9294 0.9294 0.9176 1" density="0" mesh="finger_r_shell" />
+                    <geom name="finger_r_accent" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1216 0.4353 0.9216 1" density="0" mesh="finger_r_accent" />
+                    <geom name="finger_r_col" pos="0 0 -0.52" quat="1 0 0 0" type="mesh" mesh="finger_r_col" group="3" contype="1" conaffinity="1" />
+                  </body>
+                  <body name="tcp" pos="0 0 0.06" gravcomp="1" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="finger_r" joint2="finger_l" />
+  </equality>
+  <contact>
+    <exclude body1="base_link" body2="link1" />
+    <exclude body1="finger_l" body2="finger_r" />
+  </contact>
+  <actuator>
+    <position name="a_j1" joint="j1" kp="33.690" forcelimited="true" forcerange="-2.94 2.94" ctrlrange="-2.9671 2.9671" kv="2.078" />
+    <position name="a_j2" joint="j2" kp="101.070" forcelimited="true" forcerange="-8.82 8.82" ctrlrange="-1.7453 1.7453" kv="4.203" />
+    <position name="a_j3" joint="j3" kp="56.150" forcelimited="true" forcerange="-4.9 4.9" ctrlrange="-1.9199 2.3562" kv="1.776" />
+    <position name="a_j4" joint="j4" kp="33.690" forcelimited="true" forcerange="-2.94 2.94" ctrlrange="-2.9671 2.9671" kv="0.887" />
+    <position name="a_j5" joint="j5" kp="33.690" forcelimited="true" forcerange="-2.94 2.94" ctrlrange="-1.9199 1.9199" kv="0.882" />
+    <position name="a_j6" joint="j6" kp="33.690" forcelimited="true" forcerange="-2.94 2.94" ctrlrange="-2.9671 2.9671" kv="0.860" />
+    <position name="a_grip" joint="finger_l" kp="2000.0" forcelimited="true" forcerange="-20.0 20.0" ctrlrange="0 0.03" kv="40.0" />
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0.000000 0.261799 1.396263 0.000000 1.483530 0.000000 0.000000 0.000000" ctrl="0.000000 0.261799 1.396263 0.000000 1.483530 0.000000 0.000000" />
+    <key name="rest" qpos="0.000000 -0.523599 2.268928 0.000000 1.047198 0.000000 0.000000 0.000000" ctrl="0.000000 -0.523599 2.268928 0.000000 1.047198 0.000000 0.000000" />
+  </keyframe>
+</mujoco>

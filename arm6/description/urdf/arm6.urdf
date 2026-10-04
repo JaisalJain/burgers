@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!-- arm6 as-built, exported from Fusion (arm6) by 11_export_urdf.py. Zero pose = candle.
+     Meshes are in world coordinates at the zero pose (scale 0.001); each visual/collision origin is minus the link frame. -->
+<robot name="burgers">
+  <material name="arm6_shell"><color rgba="0.9294 0.9294 0.9176 1"/></material>
+  <material name="arm6_joint"><color rgba="0.1804 0.1922 0.2078 1"/></material>
+  <material name="arm6_accent"><color rgba="0.1216 0.4353 0.9216 1"/></material>
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/><origin xyz="0 0 0"/></joint>
+  <link name="base_link">
+    <inertial><origin xyz="-0.001940 -0.000000 0.031898"/><mass value="0.28851"/><inertia ixx="4.8806e-04" iyy="5.1227e-04" izz="7.0808e-04" ixy="2.6653e-08" ixz="9.6911e-06" iyz="-7.4265e-09"/></inertial>
+    <visual name="base_link_shell"><origin xyz="-0.000000 -0.000000 -0.000000"/><geometry><mesh filename="../meshes/base_link_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="base_link_joint"><origin xyz="-0.000000 -0.000000 -0.000000"/><geometry><mesh filename="../meshes/base_link_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <visual name="base_link_accent"><origin xyz="-0.000000 -0.000000 -0.000000"/><geometry><mesh filename="../meshes/base_link_accent.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_accent"/></visual>
+    <collision name="base_link_col"><origin xyz="-0.000000 -0.000000 -0.000000"/><geometry><mesh filename="../meshes/base_link_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link1">
+    <inertial><origin xyz="-0.009829 -0.028259 0.022338"/><mass value="0.22932"/><inertia ixx="2.6058e-04" iyy="1.3595e-04" izz="2.7039e-04" ixy="-4.0167e-05" ixz="-2.9663e-06" iyz="5.7759e-06"/></inertial>
+    <visual name="link1_shell"><origin xyz="-0.000000 -0.000000 -0.060000"/><geometry><mesh filename="../meshes/link1_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="link1_joint"><origin xyz="-0.000000 -0.000000 -0.060000"/><geometry><mesh filename="../meshes/link1_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <visual name="link1_accent"><origin xyz="-0.000000 -0.000000 -0.060000"/><geometry><mesh filename="../meshes/link1_accent.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_accent"/></visual>
+    <collision name="link1_col"><origin xyz="-0.000000 -0.000000 -0.060000"/><geometry><mesh filename="../meshes/link1_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link2">
+    <inertial><origin xyz="-0.000074 -0.004866 0.080161"/><mass value="0.21822"/><inertia ixx="1.0397e-03" iyy="1.0227e-03" izz="6.8258e-05" ixy="6.8365e-08" ixz="1.0714e-07" iyz="-7.5261e-05"/></inertial>
+    <visual name="link2_shell"><origin xyz="-0.000000 -0.000000 -0.110000"/><geometry><mesh filename="../meshes/link2_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="link2_joint"><origin xyz="-0.000000 -0.000000 -0.110000"/><geometry><mesh filename="../meshes/link2_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <collision name="link2_col"><origin xyz="-0.000000 -0.000000 -0.110000"/><geometry><mesh filename="../meshes/link2_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link3">
+    <inertial><origin xyz="-0.009047 -0.000790 0.039225"/><mass value="0.10697"/><inertia ixx="9.8249e-05" iyy="9.6016e-05" izz="4.8444e-05" ixy="2.5394e-07" ixz="1.5040e-05" iyz="-1.1458e-06"/></inertial>
+    <visual name="link3_shell"><origin xyz="-0.000000 -0.000000 -0.270000"/><geometry><mesh filename="../meshes/link3_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="link3_joint"><origin xyz="-0.000000 -0.000000 -0.270000"/><geometry><mesh filename="../meshes/link3_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <collision name="link3_col"><origin xyz="-0.000000 -0.000000 -0.270000"/><geometry><mesh filename="../meshes/link3_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link4">
+    <inertial><origin xyz="-0.000004 -0.024817 0.048198"/><mass value="0.11512"/><inertia ixx="1.3538e-04" iyy="9.1575e-05" izz="6.1782e-05" ixy="2.8682e-09" ixz="3.5292e-09" iyz="2.9649e-05"/></inertial>
+    <visual name="link4_shell"><origin xyz="-0.000000 -0.000000 -0.345000"/><geometry><mesh filename="../meshes/link4_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="link4_joint"><origin xyz="-0.000000 -0.000000 -0.345000"/><geometry><mesh filename="../meshes/link4_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <collision name="link4_col"><origin xyz="-0.000000 -0.000000 -0.345000"/><geometry><mesh filename="../meshes/link4_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link5">
+    <inertial><origin xyz="-0.011150 -0.001491 0.017410"/><mass value="0.08372"/><inertia ixx="1.9727e-05" iyy="2.7328e-05" izz="2.4796e-05" ixy="1.3914e-06" ixz="2.8341e-06" iyz="-2.1730e-06"/></inertial>
+    <visual name="link5_shell"><origin xyz="-0.000000 -0.000000 -0.420000"/><geometry><mesh filename="../meshes/link5_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="link5_joint"><origin xyz="-0.000000 -0.000000 -0.420000"/><geometry><mesh filename="../meshes/link5_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <collision name="link5_col"><origin xyz="-0.000000 -0.000000 -0.420000"/><geometry><mesh filename="../meshes/link5_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="link6">
+    <inertial><origin xyz="-0.006640 -0.007338 0.017078"/><mass value="0.14628"/><inertia ixx="6.6898e-05" iyy="1.1121e-04" izz="1.3640e-04" ixy="-1.7617e-05" ixz="-8.5130e-06" iyz="-6.9713e-07"/></inertial>
+    <visual name="link6_joint"><origin xyz="-0.000000 -0.000000 -0.460000"/><geometry><mesh filename="../meshes/link6_joint.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_joint"/></visual>
+    <collision name="link6_col"><origin xyz="-0.000000 -0.000000 -0.460000"/><geometry><mesh filename="../meshes/link6_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="finger_l">
+    <inertial><origin xyz="-0.000593 -0.000003 -0.007216"/><mass value="0.00672"/><inertia ixx="2.2041e-06" iyy="1.9218e-06" izz="6.5839e-07" ixy="-4.5567e-08" ixz="-8.8449e-08" iyz="-4.2718e-07"/></inertial>
+    <visual name="finger_l_shell"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_l_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="finger_l_accent"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_l_accent.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_accent"/></visual>
+    <collision name="finger_l_col"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_l_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <link name="finger_r">
+    <inertial><origin xyz="0.001134 -0.003218 -0.017647"/><mass value="0.00867"/><inertia ixx="5.7530e-06" iyy="5.1398e-06" izz="1.0143e-06" ixy="6.5584e-09" ixz="2.5722e-07" iyz="2.0034e-07"/></inertial>
+    <visual name="finger_r_shell"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_r_shell.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_shell"/></visual>
+    <visual name="finger_r_accent"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_r_accent.stl" scale="0.001 0.001 0.001"/></geometry><material name="arm6_accent"/></visual>
+    <collision name="finger_r_col"><origin xyz="-0.000000 -0.000000 -0.520000"/><geometry><mesh filename="../meshes/finger_r_col.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+  </link>
+  <joint name="j1" type="revolute"><parent link="base_link"/><child link="link1"/><origin xyz="0.000000 0.000000 0.060000"/><axis xyz="0 0 1"/><limit lower="-2.9671" upper="2.9671" effort="2.94" velocity="2.000"/></joint>
+  <joint name="j2" type="revolute"><parent link="link1"/><child link="link2"/><origin xyz="0.000000 0.000000 0.050000"/><axis xyz="0 1 0"/><limit lower="-1.7453" upper="1.7453" effort="8.82" velocity="2.000"/></joint>
+  <joint name="j3" type="revolute"><parent link="link2"/><child link="link3"/><origin xyz="0.000000 0.000000 0.160000"/><axis xyz="0 1 0"/><limit lower="-1.9199" upper="2.3562" effort="4.90" velocity="2.000"/></joint>
+  <joint name="j4" type="revolute"><parent link="link3"/><child link="link4"/><origin xyz="0.000000 0.000000 0.075000"/><axis xyz="0 0 1"/><limit lower="-2.9671" upper="2.9671" effort="2.94" velocity="3.000"/></joint>
+  <joint name="j5" type="revolute"><parent link="link4"/><child link="link5"/><origin xyz="0.000000 0.000000 0.075000"/><axis xyz="0 1 0"/><limit lower="-1.9199" upper="1.9199" effort="2.94" velocity="3.000"/></joint>
+  <joint name="j6" type="revolute"><parent link="link5"/><child link="link6"/><origin xyz="0.000000 0.000000 0.040000"/><axis xyz="0 0 1"/><limit lower="-2.9671" upper="2.9671" effort="2.94" velocity="3.000"/></joint>
+  <joint name="finger_l" type="prismatic"><parent link="link6"/><child link="finger_l"/><origin xyz="0.000000 0.000000 0.060000"/><axis xyz="0 1 0"/><limit lower="0.0000" upper="0.0300" effort="147.00" velocity="0.047"/></joint>
+  <joint name="finger_r" type="prismatic"><parent link="link6"/><child link="finger_r"/><origin xyz="0.000000 0.000000 0.060000"/><axis xyz="0 -1 0"/><limit lower="0.0000" upper="0.0300" effort="147.00" velocity="0.047"/><mimic joint="finger_l" multiplier="1" offset="0"/></joint>
+  <link name="tcp"/>
+  <joint name="tcp_fixed" type="fixed"><parent link="link6"/><child link="tcp"/><origin xyz="0.000000 0.000000 0.060000"/></joint>
+  <link name="wrist_cam"/>
+  <joint name="wrist_cam_fixed" type="fixed"><parent link="link6"/><child link="wrist_cam"/><origin xyz="0.035000 0.000000 0.045000" rpy="0 0 0"/></joint>
+</robot>

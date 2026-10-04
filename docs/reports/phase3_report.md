@@ -1,8 +1,8 @@
 # Burgers: Phase 3 report (MuJoCo sim, motion stack, scripted sorting)
 
-_2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PROGRESS.md)._
+_2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`dev/progress.md`](../dev/progress.md). Architecture: [`architecture.md`](../architecture.md)._
 
-![sorting demo: front camera | wrist camera](media/sort_demo.gif)
+![sorting demo: front camera | wrist camera](../media/sort_demo.gif)
 
 ## What was built
 - **Lab-bench scene.** It is built programmatically with MjSpec in `burgers/scene.py`, driven by `SceneConfig` so Phase 4 can randomise it. The static export is `sim/lab.xml`.
@@ -14,16 +14,16 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
     - PASS/FAIL bins at (±52, −205) mm
     - 4 phenolic metallographic mounts and 4 steel coupons with ID dots and pass/fail labels
 - **Cameras:** `wrist_cam` on link6, `front_cam` on a tripod, `top_cam` overhead, all 640×480.
-- **Collision model** (`tools/make_sim_model.py`; the CAD export is never edited):
+- **Collision model** (`burgers/model/build.py`, run by `burgers build`; the CAD export is never edited):
   - CoACD hulls, at most 16 per link, cached with a manifest
   - finger plate and TPU pad boxes (μ 1.0, condim 4)
   - stiff finger coupling and realistic closing speed
   - a 60 g mass allowance, with kv recomputed afterwards
 - **Kinematics and motion:** closed-form IK with every branch, limit filtering, the singularity case and a DLS fallback. Synchronised trapezoid profiles at vmax/amax, Cartesian straight lines, `BurgersSim` with servo feedforward, and a collision-aware path check.
 - **Task:** the `SortExpert` state machine (tray → fixture → wrist-camera inspection → regrasp → bin), with verification, one retry then skip, per-episode randomisation and metrics.
-- **Data:** a 30 Hz recorder with a LeRobot-style schema ([`dataset_schema.md`](dataset_schema.md)), plus `scripts/run_sort.py` for episodes, videos, demos and the metrics JSON.
+- **Data:** a 30 Hz recorder with a LeRobot-style schema ([`dataset.md`](../dataset.md)), plus `burgers eval` / `burgers record` for episodes, videos, demos and the metrics JSON.
 
-![lab bench: front, top, wrist and overview](media/cameras_grid.png)
+![lab bench: front, top, wrist and overview](../media/cameras_grid.png)
 
 ## Sim model highlights
 - **Servo model.** kp reaches stall torque at 5° of error. Joint damping is the motor's back-EMF torque-speed line (stall / no-load speed), kv is set for ζ 0.9 at worst-case inertia, and gravity compensation is routed through the actuators so it counts against the torque limit. Step response: no overshoot, and peak speeds stay under the no-load speed.
@@ -45,7 +45,7 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
 |---|---|
 | Self-collision vs the Fusion map (1350 poses, 132 colliding) | **recall 100 %** (132/132), **false positives 0.25 %** (3/1218). Before CoACD: FP 19.5 %. |
 | zero, home and rest robot contacts (robot model and lab scene) | 0 / 0 / 0; no arm–bench or arm–tray contact at home |
-| `make_sim_model.py` idempotent | byte-identical regeneration (a cached run takes 0.25 s; CoACD takes about 3.5 min on change) |
+| Sim-model build idempotent (`burgers build --check`) | byte-identical regeneration (a cached run takes 0.25 s; CoACD takes about 3.5 min on change) |
 | Servo step test with the mass allowance | overshoot ≤ 0.05 % (≤ 2 % allowed); peak speeds J2 3.67 / 3.94, J3 6.25 / 7.87, J5 4.52 / 4.72, J1 4.47 / 4.72 rad/s |
 | Top-down reachability of every task target | 308 targets: pockets × jitter/yaw corners, fixture, bin drop spots. All solve; radius 130–286 mm; joint-limit margin ≥ 5.1° |
 | Camera stills | front, top, wrist and overview in `docs/media/`. The fingertips enter the wrist-image edge. |
@@ -91,7 +91,8 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
 - **Synchronised trapezoid profiles:** time-optimal under vmax/amax; tracking stays ≤ 0.05°.
 - **Servo feedforward:** `ctrl = q_ref + ((damping + kv)·qd + M·qdd + friction)/kp`. Without it, tracking is 1.4–5.6° RMS. The torque still passes the stall clamp.
 - **Collision sweep before every segment:** contacts present at a segment's start are tolerated until they first separate (e.g. the specimen leaving its seat). A held specimen is swept rigidly with the TCP.
-- **Bins:** 90 mm with quadrant drop spots, and floor collision boxes extended into the bench so thin coupons can't tunnel through.
+- **Bins:** 90 mm with quadrant drop spots (±20 mm), and floor collision boxes extended into the bench so thin coupons can't tunnel through.
+- **Gentle drop (v0.4):** the arm lowers each specimen into its bin to the lowest collision-free height, ending about 4 mm above the floor or stack, with the wrist camera facing the bin centre so its off-axis housing clears the walls. It then opens only 3 mm per side. Before this, specimens fell from about 75 mm above the floor.
 - **Recording is opt-in:** about 220 MB per full episode at 320×240. The 50-episode gate records metrics only.
 - **Nominal timestamps** (`frame_index/fps`) plus `sim_time`. Physics steps are 2 ms, so samples land within 2 ms of each 30 Hz tick.
 
@@ -115,9 +116,9 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
    - servo kp, damping and backlash (deadband), plus action latency (0–40 ms)
 2. **Perception:** a wrist-camera specimen detector and pose estimator. Training data comes free from sim ground truth; the target is ≤ 1 mm xy and ≤ 3° yaw. Pass/fail classification comes from the inspection snapshot.
 3. **Demonstrations:**
-   - scripted-expert demos at scale (`run_sort.py --record`, about 500 episodes at 160×120 or 224×224), including noisy-perception episodes with recoveries
+   - scripted-expert demos at scale (`burgers record`, about 500 episodes at 160×120 or 224×224), including noisy-perception episodes with recoveries
    - a small set of teleop demos on the real arm (leader arm or SpaceMouse) for real-world fine-tuning
-4. **Dataset:** convert the npz files to a LeRobot dataset (mapping in `dataset_schema.md`) and push it to the hub as a private dataset.
+4. **Dataset:** convert the npz files to a LeRobot dataset (mapping in [`dataset.md`](../dataset.md)) and push it to the hub as a private dataset.
 5. **Policies:** train ACT (chunk 50, ResNet18 backbones for front and wrist) and diffusion policy on the RTX 5060 (8 GB, mixed precision, batch 8–16). Start with single sub-skills (pick from tray, place on fixture) before the full task.
 6. **Evaluation protocol:**
    - 100 held-out randomised sim episodes per policy, with fixed seeds, reporting success per stage, sorted correctly %, unintended contacts, cycle time and max torque/stall
@@ -126,9 +127,9 @@ _2026-10-04. Repository: `JaisalJain/burgers`. Detailed log: [`PROGRESS.md`](PRO
 ## How to reproduce
 ```bash
 source .venv/bin/activate
-python -m pytest                                              # all gates (28 tests)
-python scripts/validate_collision.py                          # confusion matrix
-python scripts/run_sort.py --episodes 50 --seed 0 --workers 10   # M3 gate -> outputs/sort_summary.json
-python scripts/run_sort.py --episodes 20 --seed 1000 --workers 10 --obs-noise-mm 2   # robustness
-python scripts/run_sort.py --episodes 3 --video --record      # videos + demos
+python -m pytest -q                                      # all gates (40 tests)
+burgers validate                                         # collision confusion matrix, servo, reachability
+burgers eval --episodes 50 --seed 0 --workers 10         # M3 gate -> outputs/sort_summary.json
+burgers eval --episodes 20 --seed 1000 --workers 10 --obs-noise-mm 2   # robustness
+burgers record --episodes 3 --video                      # demonstrations + videos
 ```

@@ -1,72 +1,89 @@
-# Burgers: 6-DOF 3D-printed AI-assisted arm
+# Burgers
 
-Burgers is a desktop robot arm for materials-lab sample handling: it moves metallographic mounts and steel coupons between a tray, an inspection fixture and PASS/FAIL bins. This repo holds the CAD export, a tuned MuJoCo simulation, kinematics and motion, and a scripted expert that does the whole task.
+[![CI](https://github.com/JaisalJain/burgers/actions/workflows/ci.yml/badge.svg)](https://github.com/JaisalJain/burgers/actions/workflows/ci.yml)
 
-![sorting demo: front camera | wrist camera](docs/media/sort_demo.gif)
+**A 6-DOF, 3D-printed desktop robot arm for materials-lab sample handling.** This repository holds the arm's CAD export, a validated MuJoCo simulation of the arm in a lab-bench world, the kinematics and motion stack, and a scripted expert that sorts metallographic specimens: it picks each one from a tray, inspects it under a wrist camera, and places it in a PASS or FAIL bin. The expert's demonstrations are the training data for the learned policy in Phase 4.
 
-## Requirements
-- **OS and Python:** Ubuntu 24.04 with Python 3.12 (the system `python3`).
-- **System packages:** `sudo apt install python3-venv git`
-- **Desktop session** (X11 or Wayland) for the viewer windows. Everything else also runs headless.
-- **Offscreen rendering** (camera images, videos, some tests) needs an NVIDIA driver for EGL. Without a GPU, use OSMesa: `sudo apt install libosmesa6` and set `MUJOCO_GL=osmesa`.
-- **Disk:** about 0.5 GB for the virtual environment. Recording demonstration data needs much more (see below).
+![The arm sorting specimens: front camera | wrist camera](docs/media/sort_demo.gif)
 
-## Install
+| | |
+|---|---|
+| **Arm** | 6R with a spherical wrist; reach about 0.46 m; 200 g payload; Feetech STS servos; 0–60 mm parallel gripper |
+| **Simulation** | MuJoCo 3, 500 Hz. Servo model with back-EMF and stall limits; collision model validated against CAD (recall 100 %, false positives 0.25 %). |
+| **Motion** | Closed-form IK (all branches) with a DLS fallback; time-optimal synchronised profiles; Cartesian lines; ≤ 0.05° RMS tracking |
+| **Task** | Tray → inspection fixture → PASS/FAIL bin, with grasp verification, retry and gentle placement. 100 % sorted over 50 randomised episodes with 0 unintended collisions. |
+
+## Contents
+[Quick start](#quick-start) · [Interactive simulator](#interactive-simulator) · [Watch the task](#watch-the-task) · [Python API](#python-api) · [Evaluation](#evaluation) · [Recording demonstrations](#recording-demonstrations) · [Command reference](#command-reference) · [Architecture](#architecture) · [Development](#development) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap)
+
+## Quick start
+**Requirements:**
+- Ubuntu 24.04, Python 3.12, `sudo apt install python3-venv git`
+- a desktop session for the viewer
+- an NVIDIA driver for offscreen rendering (or `libosmesa6`; see [Troubleshooting](#troubleshooting))
+- about 0.5 GB of disk
+
 ```bash
 git clone https://github.com/JaisalJain/burgers.git
 cd burgers
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"            # 1–3 min on first install; provides the `burgers` command
+python -m pytest -q                # about 40 s; expect "40 passed"
 ```
-Downloading the packages (MuJoCo, NumPy, SciPy, CoACD, …) takes 1–3 min on a first install.
+In every new terminal, run `source .venv/bin/activate` from the `burgers` folder first.
 
-Verify the install (about 20 s):
+## Interactive simulator
 ```bash
-python -m pytest -q
+burgers sim
 ```
-You should see `30 passed`. Every later command assumes you are in the `burgers` folder with the venv active (`source .venv/bin/activate`).
+This opens the lab world once and gives you a prompt. Every command runs in the same window, and the arm holds its pose between commands, as the real servos would.
 
-## Run the robot
-### a. Watch it sort specimens
+```text
+burgers> home
+home: 0.84 s, TCP (190.8, 0.0, 151.5) mm, error 0.02 mm
+burgers> move 0.2 0.1 0.12
+move to (0.200, 0.100, 0.120): 0.61 s, TCP (200.0, 100.0, 120.0) mm, error 0.07 mm
+burgers> open; line 0.2 0.1 0.08; close
+burgers> view wrist
+burgers> sort 2
+  pick mount M1 (PASS) from tray_m1 → fixture → inspect → regrasp → PASS bin  [14.8 s]
+  pick mount M2 (FAIL) from tray_m2 → fixture → inspect → regrasp → FAIL bin  [15.6 s]
+sorted 2/2 correctly, 0 unintended collisions; 6 left on the tray
+burgers> quit
+```
+
+| Command | Does |
+|---|---|
+| `home` · `rest` · `zero` | move to a named pose (`zero` = arm straight up) |
+| `move X Y Z [YAW]` | TCP to (X, Y, Z) in metres with the gripper pointing down; optional finger yaw in degrees. The bench top is z = 0; reachable radius is 0.12–0.31 m from the base. |
+| `line X Y Z [YAW]` | the same, along a straight Cartesian line |
+| `joints J1 … J6` | absolute joint angles in degrees |
+| `jog JOINT DEG` | move one joint, e.g. `jog j1 30` |
+| `open [MM]` · `close` · `grip MM` | gripper opening (0–60 mm); closing is force-limited to 20 N |
+| `sort [N]` | the expert sorts N (default: all) specimens still on the tray |
+| `shuffle [SEED]` · `reset` | a new random tray, or the default world |
+| `view free\|front\|top\|wrist` | viewer camera |
+| `status` · `speed X` · `help` · `quit` | state readout · playback speed · help · exit |
+
+Session controls:
+- **Several commands on one line:** separate them with `;`.
+- **Ctrl+C** cancels a running command and the arm holds its pose. Exit with `quit`, Ctrl+D, or by closing the window.
+- **Mouse in the viewer:** left-drag rotates, right-drag pans, scroll zooms. Tab / Shift+Tab show the viewer's side panels.
+- **Run commands first:** `burgers sim -c "home; move 0.2 0.1 0.12"` runs them, then gives you the prompt (add `--exit` to quit afterwards).
+- **No window:** `burgers sim --headless` works the same over SSH and in scripts.
+
+## Watch the task
 ```bash
-python scripts/demo.py
+burgers demo                       # loops randomised episodes until you close the window
+burgers demo --speed 2 --specimens 3 --episodes 1
 ```
-A viewer window opens on the lab bench. The arm sorts the specimens in real time: it picks each one from the tray, places it on the inspection fixture, inspects it with the wrist camera, and drops it into the PASS or FAIL bin. The terminal narrates each step, for example `pick mount M1 (PASS) from tray_m4 → fixture → inspect → regrasp → PASS bin [12.6 s]`.
+The terminal narrates each specimen. One specimen takes about 14 s of sim time, and a 6–8 specimen episode about 100 s.
 
-One specimen takes about 13 s and an episode (6–8 specimens) about 100 s. A new randomised episode then starts; close the window (or press Ctrl+C) to stop.
-
-Options:
-- `--speed 2`: twice as fast
-- `--specimens 2`: fewer specimens per episode
-- `--episodes 1`: stop after one episode
-- `--seed 5`: a different tray layout
-
-Mouse controls: left-drag rotates the view, right-drag pans, scroll zooms.
-
-### b. Move it to a pose
-```bash
-python scripts/move_to.py --pose home              # also: rest, zero (arm straight up)
-python scripts/move_to.py --xyz 0.2 0.1 0.12       # TCP target in metres, gripper pointing down
-```
-The window shows the move. The terminal prints the joint angles and where the gripper ended up (error < 0.1 mm). Close the window to exit.
-
-Top-down targets must be 0.12–0.31 m from the base axis. Add `--headless` to run without a window.
-
-### c. Explore the scene and jog joints by hand
-```bash
-python scripts/view_scene.py
-```
-The arm starts at the home pose and the simulation runs live.
-- **Move joints:** in the right-hand panel, open **Control** and drag `a_j1` … `a_j6` to set joint targets (radians). `a_grip` opens the gripper (metres per finger, 0–0.03).
-- **Jump to a named pose:** left panel, **Simulation → Key**: set 0 (home) or 1 (rest), then click **Load key**.
-- **Grab objects:** double-click a body to select it, then Ctrl + right-drag to push it.
-
-### d. Drive it from Python
+## Python API
 ```python
 import numpy as np
+from burgers.control.trajectory import plan_joint
 from burgers.robot import BurgersSim
-from burgers.trajectory import plan_joint
 
 sim = BurgersSim()                    # lab scene: arm, tray, fixture, bins, specimens
 sim.reset("home")                     # start at the home keyframe
@@ -78,68 +95,99 @@ sim.settle(0.5)
 pos, R = sim.tcp_pose()
 print("TCP [mm]:", np.round(pos * 1000, 1), " gripper [mm]:", round(sim.gripper_width * 1000, 1))
 ```
-This prints `TCP [mm]: [200. 100. 120.]  gripper [mm]: 0.4`. The same code runs in `tests/test_readme_snippet.py`. For more, see `burgers/robot.py` (`BurgersSim`), `burgers/kinematics.py` and `burgers/tasks/sort_specimens.py`.
+This prints `TCP [mm]: [200. 100. 120.]  gripper [mm]: 0.4`; the snippet runs verbatim in `tests/test_readme_snippet.py`.
+- **More APIs:** `BurgersSim.check_path` (collision sweep), `plan_cartesian_line`, and the sorting expert in `burgers.tasks.sort_specimens`.
+- **Module map:** see the [architecture](docs/architecture.md).
 
-## Evaluate (headless)
+## Evaluation
 ```bash
-python scripts/run_sort.py                           # 1 episode, about 15 s
-python scripts/run_sort.py --episodes 50 --workers 8 # about 3 min on 8 cores
+burgers eval                                   # 1 episode, about 15 s
+burgers eval --episodes 50 --workers 8         # the Phase 3 gate, about 3 min on 8 cores
+burgers eval --episodes 20 --obs-noise-mm 2    # robustness to perception error
 ```
-The summary prints in the terminal, and full per-episode details go to `outputs/sort_summary.json`.
+Results print in the terminal; the per-episode details go to `outputs/sort_summary.json`. Add `--video [N]` for mp4s of the first N episodes (front and wrist camera side by side).
 
-| Metric | Meaning |
+| Metric | Meaning | Gate | Current |
+|---|---|---|---|
+| Sorted correctly | specimens that ended up in the bin matching their label | ≥ 90 % | 100 % |
+| Unintended collisions | any arm contact other than the fingers touching the specimen being handled | 0 | 0 |
+| Max torque / stall | highest joint torque as a fraction of the servo's stall torque | ≤ 0.90 | 0.75 |
+| Mean cycle time | simulated seconds per specimen, tray to bin | — | 14.6 s |
+
+## Recording demonstrations
+Demonstrations are the Phase 4 training data:
+- 30 Hz joint state, joint-target actions, and front and wrist images
+- a task string and a success flag
+
+They are stored as LeRobot-style `.npz` files.
+
+```bash
+burgers record --episodes 20 --workers 4       # outputs/demos/episode_0000.npz …
+burgers record --episodes 5 --img 160 120      # smaller images
+```
+> ⚠️ Each 320×240 episode is about **220 MB** and takes about 60 s on one core.
+
+The format and the LeRobot conversion are described in [docs/dataset.md](docs/dataset.md).
+
+## Command reference
+| Command | Purpose |
 |---|---|
-| Sorted correctly | specimens that ended up in the bin matching their label (Phase 3 gate: ≥ 90 %; currently 100 %) |
-| Unintended collisions | any arm contact other than the fingers touching the specimen being handled (should be 0) |
-| Max torque / stall | highest joint torque as a fraction of the servo's stall torque (must stay ≤ 0.90) |
-| Mean cycle time | simulated seconds per specimen, from tray to bin |
-| Failures by stage | where things went wrong (grasp, place, …), plus the number of retries |
+| `burgers sim` | interactive simulator: one window, many commands (`--headless`, `-c`, `--exit`, `--speed`) |
+| `burgers demo` | watch the expert sort randomised trays (`--seed`, `--specimens`, `--speed`, `--episodes`) |
+| `burgers eval` | headless task evaluation (`--episodes`, `--workers`, `--seed`, `--video`, `--obs-noise-mm`) |
+| `burgers record` | record demonstrations (`--episodes`, `--workers`, `--img`, `--video`) |
+| `burgers build` | regenerate `sim/burgers.xml` and `sim/lab.xml` after a CAD re-export (`--check`, `--recompute`) |
+| `burgers validate` | collision model vs CAD, servo step response, reachability of every task target |
+| `burgers render` | camera stills of the lab to `outputs/` (`--docs` refreshes `docs/media`) |
 
-## Generate demonstration data (Phase 4)
-```bash
-python scripts/run_sort.py --episodes 3 --video --record
+`burgers <command> --help` lists every option, and `python -m burgers` is equivalent to `burgers`.
+
+## Architecture
+```mermaid
+flowchart LR
+    CAD["CAD export<br/>arm6/"] -->|burgers build| M["sim/burgers.xml<br/>servo + collision model"]
+    M --> W["Lab world<br/>burgers.world"]
+    W --> S["BurgersSim<br/>burgers.robot"]
+    C["Kinematics + trajectories<br/>burgers.control"] --> S
+    S --> T["Sorting expert, evaluation,<br/>recorder · burgers.tasks"]
+    T --> U["burgers sim · demo · eval · record"]
 ```
-- **Videos:** `outputs/sort_ep000N.mp4`, front and wrist camera side by side, about 30 MB each. Videos cover the first 3 episodes by default (`--video-episodes N` to change).
-- **Demonstrations:** `outputs/demos/episode_000N.npz`. These hold 30 Hz robot state, actions and 320×240 front/wrist images.
+The full description is in [docs/architecture.md](docs/architecture.md): package layers, the 500 Hz control loop with servo feedforward, the sorting state machine, the sim-session threading model, data products and extension points.
 
-> ⚠️ Each recorded episode is about **220 MB** and takes about 60 s to produce. Use `--img 160 120` for smaller images.
-
-The file format and how to convert it to a LeRobot dataset are in [`docs/dataset_schema.md`](docs/dataset_schema.md).
-
-## After a CAD re-export
-When `arm6/` is re-exported from Fusion, regenerate the simulation and check it:
-```bash
-python tools/make_sim_model.py     # sim/burgers.xml (collision hulls are re-decomposed only if meshes changed, ~3.5 min)
-python scripts/build_scene.py      # sim/lab.xml
-python -m pytest -q
+```text
+burgers/      control/ (kinematics, trajectory) · model/ (sim build, validation) · world/ (lab scene)
+              robot.py (BurgersSim) · tasks/ (sorting, evaluation) · recorder.py · ui/ (sim console, demo) · cli.py
+sim/          generated MuJoCo models + assets        arm6/   CAD and Fusion export (never edited)
+tests/        pytest suite                            docs/   architecture, development, dataset, design, reports
+tools/        check_readme.sh                         outputs/ run artefacts (gitignored)
 ```
-`sim/burgers.xml` and `sim/lab.xml` are generated files: never edit them by hand. Change `tools/make_sim_model.py` or `burgers/scene.py` instead.
 
-## Repository layout
-| Path | What |
-|---|---|
-| `scripts/` | Things you run: `demo.py`, `move_to.py`, `view_scene.py`, `run_sort.py`, `build_scene.py`, `render_cameras.py`, `validate_collision.py` |
-| `burgers/` | The Python package: `robot` (`BurgersSim`), `kinematics`, `trajectory`, `scene` (lab builder), `tasks/sort_specimens`, `recorder` |
-| `sim/` | Generated MuJoCo models (`burgers.xml` arm, `lab.xml` lab scene) and assets |
-| `tools/` | `make_sim_model.py` (builds the sim arm from the CAD export), `step_test.py` |
-| `arm6/` | CAD v2.2 and the Fusion export. Never edited by the sim. |
-| `docs/` | Design parameters, reports, dataset schema, media |
-| `tests/` | `pytest` suite, covering every Phase 3 gate |
+## Development
+Contributor workflow, conventions, the model pipeline and the test map are in [docs/development.md](docs/development.md). In short:
+```bash
+python -m pytest -q && ruff check .            # tests + lint (also run by CI on every push)
+burgers build && burgers validate              # after a CAD re-export
+tools/check_readme.sh                          # README commands from a fresh clone
+```
 
 ## Troubleshooting
 | Symptom | Fix |
 |---|---|
 | `python3 -m venv .venv` fails: `ensurepip is not available` | `sudo apt install python3-venv`, then delete `.venv` and recreate it |
 | zsh: `no matches found: .[dev]` | Quote it: `pip install -e ".[dev]"` |
-| pip prints `ERROR: pip's dependency resolver … generate-parameter-library-py …` | Harmless if the last line says `Successfully installed`. ROS 2 is sourced and pip is listing ROS's own packages; use a terminal without ROS, or `unset PYTHONPATH` first. |
-| `warning: ROS is sourced …` when a script starts | Informational only; Burgers does not need ROS. To silence it, `unset PYTHONPATH` or use a terminal without ROS sourced. |
-| `error: no display found` / `could not initialize GLFW` | The viewer needs a desktop session. Over SSH, use the headless commands (`run_sort.py`, `move_to.py --headless`). With `sudo` or `env -i`, keep `DISPLAY`, `WAYLAND_DISPLAY` and `XAUTHORITY`. |
-| `offscreen rendering failed …` (EGL) | No NVIDIA/EGL driver: `sudo apt install libosmesa6` and prefix the command with `MUJOCO_GL=osmesa` |
-| Viewer opened but the 3D view stayed empty grey (older versions) | Fixed: `git pull`, then `python scripts/build_scene.py` |
-| `ModuleNotFoundError: burgers` | The venv is not active: `source .venv/bin/activate` (and `pip install -e ".[dev]"` once) |
+| `burgers: command not found` | Activate the venv (`source .venv/bin/activate`), and run `pip install -e ".[dev]"` once |
+| pip prints `ERROR: pip's dependency resolver … generate-parameter-library-py …` | Harmless if the last line says `Successfully installed`. ROS 2 is sourced and pip is listing ROS's packages; use a terminal without ROS, or `unset PYTHONPATH`. |
+| `warning: ROS is sourced …` | Informational; Burgers does not need ROS |
+| `error: no display found` / `could not initialize GLFW` | The viewer needs a desktop session. Over SSH, use `burgers sim --headless` or `burgers eval`. |
+| `offscreen rendering failed …` | No NVIDIA/EGL driver: `sudo apt install libosmesa6` and prefix the command with `MUJOCO_GL=osmesa` |
+| `unreachable with the gripper pointing down` | Keep the target 0.12–0.31 m from the base axis (`move 0.2 0 0.1` is a safe start) |
 
-## Docs
-- [`docs/phase3_report.md`](docs/phase3_report.md): what was built, gate results, sim model details, sim-to-real risks, Phase 4 plan
-- [`docs/PROGRESS.md`](docs/PROGRESS.md): detailed development log
-- [`docs/design_params.yaml`](docs/design_params.yaml): all design numbers (the source of truth)
-- [`docs/dataset_schema.md`](docs/dataset_schema.md): demonstration data format
+## Roadmap
+| Phase | Status | Scope |
+|---|---|---|
+| 1. Physics study | done | architecture, link lengths, actuator selection: [design doc](docs/design/phase1_physics_design.md) |
+| 2. CAD | done (v2.2) | Fusion 360 model, export, self-collision map: `arm6/` |
+| 3. Simulation and scripted task | done | this repository: [Phase 3 report](docs/reports/phase3_report.md) |
+| 4. Learning | next | domain randomisation, wrist-camera pose correction, demonstrations → LeRobot → ACT / diffusion policy, then the real arm |
+
+**Documentation index:** [docs/README.md](docs/README.md).

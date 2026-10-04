@@ -1,4 +1,6 @@
-# README check: what failed and why (2026-10-04)
+# README audit: what failed and why (2026-10-04)
+
+> **Historical record.** This audit covers an earlier README, which used the old `scripts/*.py` layout. Since v0.4 those scripts have been replaced by the `burgers` command (`burgers sim`, `demo`, `eval`, `record`, `build`, `validate`, `render`), and the checker moved to `tools/check_readme.sh`. The root causes and fixes below still apply.
 
 **Method.**
 - **Fresh clone** of `JaisalJain/burgers` into `/tmp/burgers_fresh`.

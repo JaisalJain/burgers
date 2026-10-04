@@ -1,6 +1,18 @@
-# Demonstration dataset schema (Phase 3 recorder → Phase 4 LeRobot)
+# Demonstration dataset
 
-`scripts/run_sort.py --record` writes one file per episode: `outputs/demos/episode_XXXX.npz` (`np.savez_compressed`). The recorder is `burgers/recorder.py` (`EpisodeRecorder`). It samples the sim at **30 Hz**, triggering on the first 2 ms physics step at or after each 1/30 s tick.
+Demonstrations are the training data for the Phase 4 policy (ACT or diffusion policy via LeRobot). They are produced by the scripted sorting expert running on randomised trays.
+
+## Recording
+```bash
+burgers record --episodes 20 --workers 4            # outputs/demos/episode_0000.npz …
+burgers record --episodes 5 --img 160 120 --video 1  # smaller images, plus one mp4 to check
+```
+- **Episodes:** each one has its own seed (`--seed` + index), so a dataset can be extended later without duplicating episodes. Use `--seed 1000` for a second batch.
+- **Per-episode metrics** go to `outputs/sort_summary.json`.
+- **Size:** a full episode (7–8 specimens, about 100 s, about 3000 frames) at 320×240 is about **220 MB** compressed, and takes about 60 s to record on one core.
+
+## File format
+One file per episode: `outputs/demos/episode_XXXX.npz` (`np.savez_compressed`), written by `burgers.recorder.EpisodeRecorder`. It samples the sim at **30 Hz**, triggering on the first 2 ms physics step at or after each 1/30 s tick.
 
 | Key | Shape / dtype | Meaning |
 |---|---|---|
@@ -16,10 +28,6 @@
 | `success` | () bool | every specimen sorted correctly and no unintended collisions |
 | `fps` | () int32 | 30 |
 | `sorted_correct`, `n_specimens` | () int32 | episode metrics |
-
-**Size:** a full episode (7–8 specimens, about 100 s, about 3000 frames) at 320×240 is about 200–240 MB compressed. Use `--img 160 120` for smaller files, or record only a subset of episodes.
-
-`outputs/sort_summary.json` holds the per-episode metrics: correct/failed stage per specimen, retries, cycle time, unintended contacts, max torque/stall and RMS tracking.
 
 ## Converting to LeRobot (Phase 4; not implemented yet)
 1. Create the dataset with `LeRobotDataset.create(repo_id, fps=30, features=...)`:

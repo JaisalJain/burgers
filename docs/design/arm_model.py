@@ -35,7 +35,7 @@ ACTUATORS = {
 HORN_SCREWS = 0.008  # kg per servo for horn + screws
 
 # ----------------------------------------------------------------------------
-# Baseline geometry (chosen in the trade study, see phase1_analysis.py)
+# Baseline geometry (chosen in the trade study, see phase1_physics_design.md, section 3)
 # ----------------------------------------------------------------------------
 BASE = dict(
     h_j1=0.060,   # J1 output plane above table

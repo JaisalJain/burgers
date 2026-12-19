@@ -12,7 +12,7 @@ For the numbers behind the design, see [`design/design_params.yaml`](design/desi
 ```mermaid
 flowchart LR
     subgraph CAD["CAD (Fusion 360)"]
-        F[arm6.f3d] --> X["Export<br/>arm6/description<br/>MJCF + meshes + self-collision map"]
+        F[Fusion 360 design] --> X["Export<br/>arm6/description<br/>MJCF + meshes + self-collision map"]
     end
     subgraph MODEL["burgers.model"]
         B["build.py<br/>servo model · CoACD hulls ·<br/>finger pads · mass allowance"]

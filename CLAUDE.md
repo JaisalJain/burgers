@@ -8,7 +8,7 @@
 
 ## Layout
 - `burgers/`: the package, layered.
-  - `control` (pure NumPy) → `model` / `world` → `robot` (`BurgersSim`) → `tasks` / `recorder` → `ui` → `cli`.
+  - `control` (NumPy/SciPy only, no MuJoCo) → `model` / `world` → `robot` (`BurgersSim`) → `tasks` / `recorder` → `ui` → `cli`.
   - Imports point downward only. `import burgers` must not import MuJoCo.
 - `sim/`: generated `burgers.xml` and `lab.xml`, the bare-arm `scene.xml`, and `assets/` (CoACD hulls, textures).
 - `arm6/`: CAD and the Fusion export. **Never edit.**
@@ -53,7 +53,7 @@ See `docs/design/design_params.yaml`.
 - **Joint axes:** pitch j2, j3, j5 about +Y (positive bends toward +X); roll j1, j4, j6 about +Z.
 - **Link lengths:** d1 0.110, a2 0.160, a3 0.150, d6 0.100 m; spherical wrist.
 - **TCP:** mid finger-pad; the fingertips extend 20.9 mm further. Fingers slide along ±Y of link6.
-- **Wrist camera:** `wrist_cam` on link6 at (35, 0, 42) mm. MuJoCo cameras look along local −Z.
+- **Wrist camera:** `wrist_cam` on link6 at (35, 0, 42) mm, set by `WRIST_CAM` in `burgers/model/build.py`. This deliberately differs from the yaml's 45 ± 3 mm estimate (`ArmParams.wrist_cam_pos`): at 45 mm the fingertips fall outside the image. MuJoCo cameras look along local −Z.
 - **Named poses (deg):** home [0, 15, 80, 0, 85, 0], with the TCP at (190.8, 0, 151.5) mm pointing down; rest [0, −30, 130, 0, 60, 0]; zero.
 - **Limits:**
   - joints: j1/j4/j6 ±170°, j2 ±100°, j3 −110/+135°, j5 ±110°

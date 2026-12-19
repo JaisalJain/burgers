@@ -14,7 +14,7 @@
 | **Task** | Tray → inspection fixture → PASS/FAIL bin, with grasp verification, retry and gentle placement. 718/718 specimens sorted over 100 randomised episodes with 0 unintended collisions. |
 
 ## Contents
-[Quick start](#quick-start) · [Interactive simulator](#interactive-simulator) · [Watch the task](#watch-the-task) · [Python API](#python-api) · [Evaluation](#evaluation) · [Recording demonstrations](#recording-demonstrations) · [Command reference](#command-reference) · [Architecture](#architecture) · [Development](#development) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap)
+[Quick start](#quick-start) · [Interactive simulator](#interactive-simulator) · [Watch the task](#watch-the-task) · [Python API](#python-api) · [Evaluation](#evaluation) · [Recording demonstrations](#recording-demonstrations) · [Command reference](#command-reference) · [Architecture](#architecture) · [Development](#development) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap) · [License](#license)
 
 ## Quick start
 **Requirements:**
@@ -197,3 +197,6 @@ tools/check_readme.sh                          # README commands from a fresh cl
 | 4. Learning | next | domain randomisation, wrist-camera pose correction, demonstrations → LeRobot → ACT / diffusion policy, then the real arm |
 
 **Documentation index:** [docs/README.md](docs/README.md).
+
+## License
+Released under the [MIT License](LICENSE).
